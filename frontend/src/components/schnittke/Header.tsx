@@ -90,7 +90,7 @@ export const Header = () => {
                 href={l.href}
                 className="nav-link"
                 style={{
-                  color: scrolled ? tokens.color.slate : tokens.color.ink,
+                  color: scrolled ? tokens.color.slate : tokens.color.warmWhite,
                   transition: "color 0.5s",
                 }}
               >
