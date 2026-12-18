@@ -29,7 +29,11 @@ try {
 
     if (defaultCmsData.events.length > 0) {
       await db.insert(events).values(
-        defaultCmsData.events.map((event, index) => ({ ...event, sortOrder: index })),
+        defaultCmsData.events.map((event, index) => ({
+          ...event,
+          ticketEnabled: event.ticketMode === "online",
+          sortOrder: index,
+        })),
       );
     }
 

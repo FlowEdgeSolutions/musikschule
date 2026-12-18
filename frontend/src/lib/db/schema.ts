@@ -46,7 +46,12 @@ export const events = pgTable(
     seatsLabel: varchar("seats_label", { length: 100 }).notNull().default(""),
     color: varchar("color", { length: 20 }).notNull().default("#2d2d2d"),
     status: varchar("status", { length: 20 }).notNull().default("draft"),
+    // Wird aus ticketMode abgeleitet (= "online") und von der Reservierungs-API geprüft.
     ticketEnabled: boolean("ticket_enabled").notNull().default(false),
+    /** Wie es Karten gibt: "", "abendkasse", "telefon", "vorverkauf" oder "online". */
+    ticketMode: varchar("ticket_mode", { length: 20 }).notNull().default(""),
+    /** Telefonnummer (bei "telefon") oder Link (bei "vorverkauf"). */
+    ticketLink: varchar("ticket_link", { length: 500 }).notNull().default(""),
     sortOrder: integer("sort_order").notNull().default(0),
     ...timestamps,
   },

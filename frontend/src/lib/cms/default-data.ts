@@ -26,7 +26,8 @@ export const defaultCmsData: CmsData = {
       seatsLabel: "42 Plätze frei",
       color: "#7A0000",
       status: "published",
-      ticketEnabled: true,
+      ticketMode: "online",
+      ticketLink: "",
     },
     {
       id: "event-2",
@@ -39,7 +40,8 @@ export const defaultCmsData: CmsData = {
       seatsLabel: "8 Plätze frei",
       color: "#D00000",
       status: "published",
-      ticketEnabled: true,
+      ticketMode: "online",
+      ticketLink: "",
     },
     {
       id: "event-3",
@@ -52,7 +54,8 @@ export const defaultCmsData: CmsData = {
       seatsLabel: "35 Plätze frei",
       color: "#0A0A0A",
       status: "published",
-      ticketEnabled: true,
+      ticketMode: "online",
+      ticketLink: "",
     },
     {
       id: "event-4",
@@ -65,7 +68,8 @@ export const defaultCmsData: CmsData = {
       seatsLabel: "12 Plätze frei",
       color: "#262626",
       status: "published",
-      ticketEnabled: true,
+      ticketMode: "online",
+      ticketLink: "",
     },
   ],
   posts: [

@@ -68,6 +68,7 @@ export const SiteStyles = () => (
           .event-grid { grid-template-columns: 1fr; gap: 12px; }
           .event-actions { text-align: left; }
           .event-actions .event-reserve { justify-content: flex-start; }
+          .event-actions .event-price { margin-left: 0 !important; }
         }
 
         .gold-line {

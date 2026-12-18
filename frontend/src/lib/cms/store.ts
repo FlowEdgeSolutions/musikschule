@@ -179,7 +179,9 @@ const toCmsEvent = (row: EventRow): CmsEvent => ({
   seatsLabel: row.seatsLabel,
   color: row.color,
   status: row.status as CmsEvent["status"],
-  ticketEnabled: row.ticketEnabled,
+  // Ältere Termine haben nur das Reservierungs-Häkchen, noch keinen Modus.
+  ticketMode: (row.ticketMode || (row.ticketEnabled ? "online" : "")) as CmsEvent["ticketMode"],
+  ticketLink: row.ticketLink,
 });
 
 const fromCmsEvent = (event: CmsEvent) => ({
@@ -193,7 +195,9 @@ const fromCmsEvent = (event: CmsEvent) => ({
   seatsLabel: event.seatsLabel ?? "",
   color: event.color ?? "#2d2d2d",
   status: event.status ?? "draft",
-  ticketEnabled: Boolean(event.ticketEnabled),
+  ticketMode: event.ticketMode ?? "",
+  ticketLink: event.ticketLink ?? "",
+  ticketEnabled: event.ticketMode === "online",
 });
 
 const toCmsPost = (row: PostRow): CmsPost => ({

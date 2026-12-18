@@ -5,6 +5,8 @@ import { motion } from "motion/react";
 import type { CmsEvent } from "@/lib/cms/types";
 import { ArrowRight } from "./icons";
 import { ActionButton, Section, StaggerContainer, StaggerItem } from "./motion-wrappers";
+import { parseCmsDate } from "@/lib/dates";
+import { splitPrice } from "@/lib/price";
 import { contact } from "./contact";
 import { fonts, tokens } from "./theme";
 
@@ -22,6 +24,147 @@ const emptyTicketForm: TicketForm = {
   phone: "",
   quantity: "1",
   note: "",
+};
+
+const MONTHS_SHORT = ["Jan", "Feb", "März", "April", "Mai", "Juni", "Juli", "Aug", "Sept", "Okt", "Nov", "Dez"];
+const WEEKDAYS = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+
+/** Kalenderblatt: Wochentag, großer Tag, Monat und Jahr; darunter die Uhrzeit. */
+const DateBox = ({ date, time }: { date: string; time: string }) => {
+  const iso = parseCmsDate(date);
+  const small = { fontFamily: fonts.body, fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase" as const, color: "rgba(0,0,0,0.55)" };
+
+  if (!iso) {
+    return (
+      <div>
+        <div style={{ fontFamily: fonts.body, fontSize: 14, fontWeight: 500, color: tokens.color.ink }}>{date}</div>
+        <div style={{ ...small, marginTop: 4, textTransform: "none", fontSize: 12 }}>{time}</div>
+      </div>
+    );
+  }
+
+  const [y, m, d] = iso.split("-").map(Number);
+  const weekday = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8 }}>
+      <div
+        aria-label={date}
+        style={{
+          width: 88,
+          padding: "10px 4px 12px",
+          border: "1px solid rgba(0,0,0,0.16)",
+          background: tokens.color.warmWhite,
+          textAlign: "center",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+        }}
+      >
+        <span style={small}>{weekday}</span>
+        <span style={{ fontFamily: fonts.display, fontSize: 36, lineHeight: 1.1, color: tokens.color.ink }}>{d}</span>
+        <span style={small}>
+          {MONTHS_SHORT[m - 1]} {y}
+        </span>
+      </div>
+      {time ? <span style={{ fontFamily: fonts.body, fontSize: 12, color: "rgba(0,0,0,0.55)", width: 88, textAlign: "center" }}>{time}</span> : null}
+    </div>
+  );
+};
+
+/** Preis passend zum Datumskasten: kleine Beschriftung, großer Hauptpreis, weitere Preise darunter. */
+const PriceBox = ({ label }: { label: string }) => {
+  const price = splitPrice(label);
+  if (!price) return null;
+  const isShort = price.main.length <= 14;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 2, maxWidth: 240, marginLeft: "auto" }} className="event-price">
+      {price.label ? (
+        <span style={{ fontFamily: fonts.body, fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", color: "rgba(0,0,0,0.55)" }}>
+          {price.label}
+        </span>
+      ) : null}
+      <span
+        style={{
+          fontFamily: isShort ? fonts.display : fonts.body,
+          fontSize: isShort ? 28 : 14,
+          lineHeight: isShort ? 1.15 : 1.5,
+          color: tokens.color.ink,
+        }}
+      >
+        {price.main}
+      </span>
+      {price.extra.map((line) => (
+        <span key={line} style={{ fontFamily: fonts.display, fontSize: 13, lineHeight: 1.5, color: "rgba(0,0,0,0.6)" }}>
+          {line}
+        </span>
+      ))}
+    </div>
+  );
+};
+
+const actionStyle = {
+  fontFamily: fonts.body,
+  fontSize: 11,
+  letterSpacing: 1.5,
+  textTransform: "uppercase" as const,
+  marginTop: 10,
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 6,
+  justifyContent: "flex-end",
+  border: "none",
+  background: "transparent",
+  padding: 0,
+  textDecoration: "none",
+};
+
+/** Nur http(s)-Links zulassen; "www.…" bekommt ein https:// vorangestellt. */
+const safeUrl = (value: string) => {
+  const url = value.trim();
+  if (!url) return "";
+  return /^https?:\/\//i.test(url) ? url : `https://${url.replace(/^[a-z]+:\/*/i, "")}`;
+};
+
+/** Hinweis bzw. Knopf unter dem Preis, je nach gewählter Kartenart. */
+const TicketAction = ({ event, onReserve }: { event: CmsEvent; onReserve: () => void }) => {
+  switch (event.ticketMode) {
+    case "online":
+      return (
+        <button type="button" className="event-reserve" onClick={onReserve} style={{ ...actionStyle, color: tokens.color.gold, cursor: "pointer" }}>
+          Online reservieren <ArrowRight size={12} color={tokens.color.gold} />
+        </button>
+      );
+    case "telefon": {
+      const phone = event.ticketLink.trim() || contact.phone;
+      return (
+        <a className="event-reserve" href={`tel:${phone.replace(/[^\d+]/g, "")}`} style={{ ...actionStyle, color: tokens.color.gold }}>
+          Reservierung: {phone}
+        </a>
+      );
+    }
+    case "vorverkauf": {
+      const url = safeUrl(event.ticketLink);
+      return url ? (
+        <a className="event-reserve" href={url} target="_blank" rel="noopener noreferrer" style={{ ...actionStyle, color: tokens.color.gold }}>
+          Karten im Vorverkauf <ArrowRight size={12} color={tokens.color.gold} />
+        </a>
+      ) : (
+        <span className="event-reserve" style={{ ...actionStyle, color: "rgba(0,0,0,0.6)" }}>
+          Karten im Vorverkauf
+        </span>
+      );
+    }
+    case "abendkasse":
+      return (
+        <span className="event-reserve" style={{ ...actionStyle, color: "rgba(0,0,0,0.6)" }}>
+          Karten an der Abendkasse
+        </span>
+      );
+    default:
+      return null;
+  }
 };
 
 export const EventsSection = ({ events }: { events: CmsEvent[] }) => {
@@ -181,31 +324,12 @@ export const EventsSection = ({ events }: { events: CmsEvent[] }) => {
               className="event-row"
               whileHover={{ x: 8 }}
               transition={{ duration: 0.3 }}
-              style={{ padding: "28px 0" }}
+              // Innenabstand, damit die Hover-Farbe nicht am Inhalt klebt; der negative
+              // Außenabstand hält den Inhalt bündig mit der Überschrift.
+              style={{ padding: "28px 24px", margin: "0 -24px" }}
             >
               <div className="event-grid">
-                <div>
-                  <div
-                    style={{
-                      fontFamily: fonts.body,
-                      fontSize: 14,
-                      fontWeight: 500,
-                      color: tokens.color.ink,
-                    }}
-                  >
-                    {event.date}
-                  </div>
-                  <div
-                    style={{
-                      fontFamily: fonts.body,
-                      fontSize: 12,
-                      color: "rgba(0,0,0,0.55)",
-                      marginTop: 4,
-                    }}
-                  >
-                    {event.time}
-                  </div>
-                </div>
+                <DateBox date={event.date} time={event.time} />
 
                 <div>
                   <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 6 }}>
@@ -256,37 +380,14 @@ export const EventsSection = ({ events }: { events: CmsEvent[] }) => {
                 </div>
 
                 <div className="event-actions">
-                  <div style={{ fontFamily: fonts.body, fontSize: 12, color: "rgba(0,0,0,0.55)" }}>
-                    {event.seatsLabel}
-                  </div>
-                  {event.ticketEnabled ? (
-                    <button
-                      type="button"
-                      className="event-reserve"
-                      onClick={() => {
-                        setSelectedEvent(event);
-                        setStatus("");
-                      }}
-                      style={{
-                        fontFamily: fonts.body,
-                        fontSize: 11,
-                        letterSpacing: 1.5,
-                        textTransform: "uppercase",
-                        color: tokens.color.gold,
-                        marginTop: 8,
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 6,
-                        justifyContent: "flex-end",
-                        border: "none",
-                        background: "transparent",
-                        cursor: "pointer",
-                        padding: 0,
-                      }}
-                    >
-                      Reservieren <ArrowRight size={12} color={tokens.color.gold} />
-                    </button>
-                  ) : null}
+                  <PriceBox label={event.seatsLabel} />
+                  <TicketAction
+                    event={event}
+                    onReserve={() => {
+                      setSelectedEvent(event);
+                      setStatus("");
+                    }}
+                  />
                 </div>
               </div>
             </motion.div>

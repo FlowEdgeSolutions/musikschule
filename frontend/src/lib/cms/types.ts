@@ -25,8 +25,12 @@ export type CmsEvent = {
   seatsLabel: string;
   color: string;
   status: PublishStatus;
-  ticketEnabled: boolean;
+  ticketMode: TicketMode;
+  /** Telefonnummer bei "telefon", Link bei "vorverkauf". */
+  ticketLink: string;
 };
+
+export type TicketMode = "" | "abendkasse" | "telefon" | "vorverkauf" | "online";
 
 export type CmsPost = {
   id: string;
