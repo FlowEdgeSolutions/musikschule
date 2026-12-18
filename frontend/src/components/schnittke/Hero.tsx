@@ -39,7 +39,7 @@ export const Hero = ({ site }: { site: SiteContent }) => {
             position: "absolute",
             inset: 0,
             background: `
-              linear-gradient(90deg, rgba(10,10,10,0.82) 0%, rgba(10,10,10,0.68) 48%, rgba(10,10,10,0.50) 100%),
+              linear-gradient(90deg, rgba(10,10,10,0.88) 0%, rgba(10,10,10,0.80) 48%, rgba(10,10,10,0.68) 100%),
               linear-gradient(180deg, rgba(10,10,10,0.50) 0%, rgba(10,10,10,0.10) 45%, rgba(10,10,10,0.46) 100%)
             `,
           }}
