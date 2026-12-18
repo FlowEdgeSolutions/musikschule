@@ -5,8 +5,7 @@ import { useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import type { SiteContent } from "@/lib/cms/types";
 import { ArrowRight } from "./icons";
-import { MagneticButton } from "./motion-wrappers";
-import { FloatingNotes } from "./FloatingNotes";
+import { ActionButton } from "./motion-wrappers";
 import { fonts, tokens } from "./theme";
 
 export const Hero = ({ site }: { site: SiteContent }) => {
@@ -31,7 +30,10 @@ export const Hero = ({ site }: { site: SiteContent }) => {
           sizes="100vw"
           style={{
             objectFit: "cover",
-            filter: "saturate(0.82) contrast(1.08)",
+            // Leichte Unschärfe nimmt dem Bösendorfer-Schriftzug die Konkurrenz zum Titel;
+            // scale verhindert den hellen Rand, den blur an den Kanten erzeugt.
+            filter: "saturate(0.7) contrast(1.05) blur(8px)",
+            transform: "scale(1.08)",
           }}
         />
         <div
@@ -39,24 +41,12 @@ export const Hero = ({ site }: { site: SiteContent }) => {
             position: "absolute",
             inset: 0,
             background: `
-              linear-gradient(90deg, rgba(10,10,10,0.88) 0%, rgba(10,10,10,0.80) 48%, rgba(10,10,10,0.68) 100%),
+              linear-gradient(90deg, rgba(10,10,10,0.96) 0%, rgba(10,10,10,0.92) 48%, rgba(10,10,10,0.84) 100%),
               linear-gradient(180deg, rgba(10,10,10,0.50) 0%, rgba(10,10,10,0.10) 45%, rgba(10,10,10,0.46) 100%)
             `,
           }}
         />
 
-        <FloatingNotes />
-
-        <div style={{ position: "absolute", left: "5%", top: "30%", opacity: 0.04 }}>
-          {[0, 1, 2, 3, 4].map((i) => (
-            <div key={i} style={{ width: 300, height: 1, background: tokens.color.warmWhite, marginBottom: 12 }} />
-          ))}
-        </div>
-        <div style={{ position: "absolute", right: "8%", bottom: "20%", opacity: 0.04 }}>
-          {[0, 1, 2, 3, 4].map((i) => (
-            <div key={i} style={{ width: 200, height: 1, background: tokens.color.warmWhite, marginBottom: 12 }} />
-          ))}
-        </div>
       </motion.div>
 
       <motion.div
@@ -142,8 +132,7 @@ export const Hero = ({ site }: { site: SiteContent }) => {
           transition={{ duration: 0.8, delay: 1.6 }}
           style={{ display: "flex", gap: 16, marginTop: 48, flexWrap: "wrap" }}
         >
-          <MagneticButton
-            className="shimmer"
+          <ActionButton
             onClick={() =>
               document.getElementById("veranstaltungen")?.scrollIntoView({ behavior: "smooth" })
             }
@@ -165,9 +154,9 @@ export const Hero = ({ site }: { site: SiteContent }) => {
             }}
           >
             Veranstaltungen <ArrowRight size={16} color={tokens.color.warmWhite} />
-          </MagneticButton>
+          </ActionButton>
 
-          <MagneticButton
+          <ActionButton
             onClick={() => document.getElementById("raeume")?.scrollIntoView({ behavior: "smooth" })}
             style={{
               padding: "16px 36px",
@@ -183,7 +172,7 @@ export const Hero = ({ site }: { site: SiteContent }) => {
             }}
           >
             Räume mieten
-          </MagneticButton>
+          </ActionButton>
         </motion.div>
       </motion.div>
 

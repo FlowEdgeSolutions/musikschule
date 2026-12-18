@@ -29,6 +29,9 @@ COPY --from=build --chown=nextjs:nodejs /app/public ./public
 # Migrationen + Migrator-Skript, das der migrate-Service ausführt.
 COPY --from=build --chown=nextjs:nodejs /app/drizzle ./drizzle
 COPY --from=build --chown=nextjs:nodejs /app/scripts/migrate.mjs ./scripts/migrate.mjs
+# Einmaliger Import der Termine der alten WordPress-Seite (siehe scripts/import-events.mjs).
+COPY --from=build --chown=nextjs:nodejs /app/scripts/import-events.mjs ./scripts/import-events.mjs
+COPY --from=build --chown=nextjs:nodejs /app/scripts/data ./scripts/data
 
 # Der Standalone-Trace kopiert von drizzle-orm nur die Dateien, die die App
 # selbst anfasst — drizzle-orm/postgres-js/migrator fehlt darin. Beide Pakete

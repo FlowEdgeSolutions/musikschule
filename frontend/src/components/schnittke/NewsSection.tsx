@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { CmsPost } from "@/lib/cms/types";
+import { formatGermanDate } from "@/lib/dates";
 import { fonts, tokens } from "./theme";
 
 export const NewsSection = ({ posts }: { posts: CmsPost[] }) => {
@@ -54,7 +55,7 @@ export const NewsSection = ({ posts }: { posts: CmsPost[] }) => {
               <div className="news-card__body">
                 <p>{post.category}</p>
                 <h3>{post.title}</h3>
-                <span>{post.publishedAt}</span>
+                <span>{formatGermanDate(post.publishedAt)}</span>
                 <p>{post.excerpt}</p>
               </div>
             </article>

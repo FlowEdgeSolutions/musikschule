@@ -1,7 +1,7 @@
 "use client";
 
 import type { PropsWithChildren } from "react";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import type { HTMLMotionProps } from "motion/react";
 import { motion, useInView } from "motion/react";
 
@@ -74,44 +74,10 @@ export const StaggerItem = ({ children, className = "" }: StaggerItemProps) => (
   </motion.div>
 );
 
-type MagneticButtonProps = PropsWithChildren<
-  HTMLMotionProps<"button">
->;
+type ActionButtonProps = PropsWithChildren<HTMLMotionProps<"button">>;
 
-export const MagneticButton = ({
-  children,
-  className = "",
-  onMouseMove,
-  onMouseLeave,
-  type,
-  ...rest
-}: MagneticButtonProps) => {
-  const ref = useRef<HTMLButtonElement | null>(null);
-  const [pos, setPos] = useState({ x: 0, y: 0 });
-
-  return (
-    <motion.button
-      ref={ref}
-      type={type ?? "button"}
-      onMouseMove={(e) => {
-        const rect = ref.current?.getBoundingClientRect();
-        if (rect) {
-          const x = (e.clientX - rect.left - rect.width / 2) * 0.15;
-          const y = (e.clientY - rect.top - rect.height / 2) * 0.15;
-          setPos({ x, y });
-        }
-        onMouseMove?.(e);
-      }}
-      onMouseLeave={(e) => {
-        setPos({ x: 0, y: 0 });
-        onMouseLeave?.(e);
-      }}
-      animate={{ x: pos.x, y: pos.y }}
-      transition={{ type: "spring", stiffness: 250, damping: 15 }}
-      className={className}
-      {...rest}
-    >
-      {children}
-    </motion.button>
-  );
-};
+export const ActionButton = ({ children, type, ...rest }: ActionButtonProps) => (
+  <motion.button type={type ?? "button"} whileTap={{ scale: 0.98 }} {...rest}>
+    {children}
+  </motion.button>
+);

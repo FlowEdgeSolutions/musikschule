@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { ArrowRight } from "./icons";
 import { Section, StaggerContainer, StaggerItem } from "./motion-wrappers";
+import { contact } from "./contact";
 import { fonts, tokens } from "./theme";
 
 const rooms = [
@@ -106,9 +107,11 @@ export const RoomsSection = () => (
               <p style={{ fontFamily: fonts.accent, fontSize: 16, lineHeight: 1.7, color: tokens.color.slate, fontWeight: 300, fontStyle: "italic" }}>
                 {room.desc}
               </p>
-              <div
+              <a
+                href={`mailto:${contact.email}?subject=${encodeURIComponent(`Mietanfrage: ${room.title}`)}`}
                 style={{
                   marginTop: 24,
+                  textDecoration: "none",
                   fontFamily: fonts.body,
                   fontSize: 12,
                   letterSpacing: 2,
@@ -117,11 +120,11 @@ export const RoomsSection = () => (
                   display: "flex",
                   alignItems: "center",
                   gap: 6,
-                  cursor: "pointer",
+                  width: "fit-content",
                 }}
               >
                 Anfragen <ArrowRight size={14} color={tokens.color.gold} />
-              </div>
+              </a>
             </div>
           </div>
         </StaggerItem>

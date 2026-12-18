@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Envelope, MapPin, Phone } from "./icons";
+import { contact } from "./contact";
 import { fonts, tokens } from "./theme";
 
 export const Footer = () => (
@@ -22,7 +23,7 @@ export const Footer = () => (
       <div>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24 }}>
           <Image
-            src="/Images/Logo/ASAI_Logo_web_footer_light.webp"
+            src="/Images/Logo/ASAI_Logo_light.webp"
             alt="Alfred Schnittke Akademie International"
             width={384}
             height={140}
@@ -50,16 +51,24 @@ export const Footer = () => (
         </h4>
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           {[
-            { icon: <MapPin size={16} color={tokens.color.mist} />, text: "Max-Brauer-Allee 24, 22765 Hamburg" },
-            { icon: <Phone size={16} color={tokens.color.mist} />, text: "(040) 447531" },
-            { icon: <Envelope size={16} color={tokens.color.mist} />, text: "kontakt@schnittke-akademie.de" },
-          ].map((item, i) => (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            {
+              icon: <MapPin size={16} color={tokens.color.mist} />,
+              text: `${contact.street}, ${contact.postalCode} ${contact.city}`,
+              href: "https://www.google.com/maps/search/?api=1&query=Max-Brauer-Allee+24+22765+Hamburg",
+            },
+            { icon: <Phone size={16} color={tokens.color.mist} />, text: contact.phone, href: contact.phoneHref },
+            { icon: <Envelope size={16} color={tokens.color.mist} />, text: contact.email, href: `mailto:${contact.email}` },
+          ].map((item) => (
+            <a
+              key={item.text}
+              href={item.href}
+              className="footer-link"
+              {...(item.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: fonts.body, fontSize: 14, color: "rgba(255,255,255,0.70)" }}
+            >
               {item.icon}
-              <span style={{ fontFamily: fonts.body, fontSize: 14, color: "rgba(255,255,255,0.70)" }}>
-                {item.text}
-              </span>
-            </div>
+              {item.text}
+            </a>
           ))}
         </div>
       </div>
@@ -69,9 +78,16 @@ export const Footer = () => (
           Navigation
         </h4>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {["Akademie", "Studium", "Dozenten", "Veranstaltungen", "Räume mieten", "Impressum", "Datenschutz"].map((l) => (
-            <a key={l} href="#" className="footer-link" style={{ fontFamily: fonts.body, fontSize: 14 }}>
-              {l}
+          {[
+            { label: "Akademie", href: "/#akademie" },
+            { label: "Veranstaltungen", href: "/#veranstaltungen" },
+            { label: "Aktuelles", href: "/#aktuelles" },
+            { label: "Räume mieten", href: "/#raeume" },
+            { label: "Impressum", href: "/impressum" },
+            { label: "Datenschutz", href: "/datenschutz" },
+          ].map((l) => (
+            <a key={l.label} href={l.href} className="footer-link" style={{ fontFamily: fonts.body, fontSize: 14 }}>
+              {l.label}
             </a>
           ))}
         </div>
@@ -89,7 +105,7 @@ export const Footer = () => (
       }}
     >
       <span style={{ fontFamily: fonts.body, fontSize: 12, color: "rgba(255,255,255,0.35)" }}>
-        © 2026 Alfred Schnittke Akademie International. Alle Rechte vorbehalten.
+        © {new Date().getFullYear()} Alfred Schnittke Akademie International
       </span>
       <span style={{ fontFamily: fonts.body, fontSize: 12, color: "rgba(255,255,255,0.25)" }}>
         Max-Brauer-Allee 24 · Hamburg-Altona

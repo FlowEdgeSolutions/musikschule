@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import type { CmsEvent } from "@/lib/cms/types";
 import { ArrowRight } from "./icons";
-import { MagneticButton, Section, StaggerContainer, StaggerItem } from "./motion-wrappers";
+import { ActionButton, Section, StaggerContainer, StaggerItem } from "./motion-wrappers";
+import { contact } from "./contact";
 import { fonts, tokens } from "./theme";
 
 type TicketForm = {
@@ -129,7 +130,7 @@ export const EventsSection = ({ events }: { events: CmsEvent[] }) => {
             </h2>
           </div>
 
-          <MagneticButton
+          <ActionButton
             onClick={() => {
               document.getElementById("aktuelles")?.scrollIntoView({ behavior: "smooth" });
             }}
@@ -149,9 +150,29 @@ export const EventsSection = ({ events }: { events: CmsEvent[] }) => {
             }}
           >
             Aktuelles <ArrowRight size={14} color={tokens.color.gold} />
-          </MagneticButton>
+          </ActionButton>
         </div>
       </Section>
+
+      {publishedEvents.length === 0 ? (
+        <p
+          style={{
+            fontFamily: fonts.accent,
+            fontSize: 19,
+            fontStyle: "italic",
+            color: "rgba(0,0,0,0.62)",
+            borderTop: "1px solid rgba(0,0,0,0.10)",
+            borderBottom: "1px solid rgba(0,0,0,0.10)",
+            padding: "36px 0",
+          }}
+        >
+          Neue Termine werden in Kürze veröffentlicht. Für Fragen zum Programm erreichen Sie uns unter{" "}
+          <a href={`mailto:${contact.email}`} style={{ color: tokens.color.gold }}>
+            {contact.email}
+          </a>
+          .
+        </p>
+      ) : null}
 
       <StaggerContainer stagger={0.1}>
         {publishedEvents.map((event) => (

@@ -1,4 +1,9 @@
 {$SITE_ADDRESSES} {
+	# Alle weiteren Adressen (www, alte Domain) dauerhaft auf die Hauptdomain umleiten,
+	# damit Suchmaschinen nur eine Adresse sehen.
+	@nebenadresse not host {$CANONICAL_HOST:schnittke-akademie.de}
+	redir @nebenadresse https://{$CANONICAL_HOST:schnittke-akademie.de}{uri} permanent
+
 	encode zstd gzip
 
 	# Hochgeladene Bilder liefert /api/media aus (siehe src/lib/cms/uploads.ts).

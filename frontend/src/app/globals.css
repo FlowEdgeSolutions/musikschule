@@ -530,7 +530,7 @@ body {
 .news-grid {
   display: grid;
   gap: 22px;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
 }
 
 .news-card {
@@ -625,4 +625,35 @@ body {
   .ticket-modal__grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Textseiten: Impressum, Datenschutz */
+.legal-text {
+  color: #262626;
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  margin: 0 auto;
+  max-width: 760px;
+}
+
+.legal-text h2 {
+  color: #0a0a0a;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 22px;
+  font-weight: 500;
+  margin: 40px 0 10px;
+}
+
+.legal-text h2:first-child {
+  margin-top: 0;
+}
+
+.legal-text p + p {
+  margin-top: 16px;
+}
+
+.legal-text a {
+  color: #d00000;
+  text-underline-offset: 3px;
 }

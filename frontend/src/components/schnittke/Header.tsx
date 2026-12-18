@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
+import { contact } from "./contact";
 import { navLinks } from "./data";
 import { List, MapPin, Phone, X } from "./icons";
 import { fonts, tokens } from "./theme";
@@ -68,7 +69,7 @@ export const Header = () => {
           }}
         >
           <Image
-            src="/Images/Logo/ASAI_Logo_web_navi_transparent.webp"
+            src={scrolled ? "/Images/Logo/ASAI_Logo_web_navi_transparent.webp" : "/Images/Logo/ASAI_Logo_light.webp"}
             alt="Alfred Schnittke Akademie International"
             width={384}
             height={140}
@@ -188,7 +189,7 @@ export const Header = () => {
                   }}
                 >
                   <Image
-                    src="/Images/Logo/ASAI_Logo_web_navi_transparent.webp"
+                    src="/Images/Logo/ASAI_Logo_light.webp"
                     alt="Alfred Schnittke Akademie International"
                     width={384}
                     height={140}
@@ -264,20 +265,22 @@ export const Header = () => {
                         color: "rgba(255,255,255,0.75)",
                       }}
                     >
-                      Max-Brauer-Allee 24, 22765 Hamburg
+                      {contact.street}, {contact.postalCode} {contact.city}
                     </span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <Phone size={16} color={tokens.color.mist} />
-                    <span
+                    <a
+                      href={contact.phoneHref}
                       style={{
                         fontFamily: fonts.body,
                         fontSize: 13,
                         color: "rgba(255,255,255,0.75)",
+                        textDecoration: "none",
                       }}
                     >
-                      (040) 447531
-                    </span>
+                      {contact.phone}
+                    </a>
                   </div>
                 </div>
               </div>
