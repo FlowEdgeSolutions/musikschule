@@ -18,9 +18,10 @@ import {
 } from "../model";
 import { contact } from "@/components/schnittke/contact";
 import { Badge, Button, Card, EmptyState, Field, PageHeader, SearchInput, Segmented, Toggle, cx } from "../ui";
+import { DataTable, FilterSelect, type Column, type SortState } from "../table";
 
 type Props = { data: CmsData; update: UpdateData; navigate: Navigate; route: Route };
-type Filter = "kommend" | "vergangen" | "entwuerfe";
+type Filter = "kommend" | "vergangen" | "entwuerfe" | "alle";
 
 export function EventsView({ data, update, navigate, route }: Props) {
   const event = route.id ? data.events.find((e) => e.id === route.id) : undefined;
@@ -40,6 +41,9 @@ export function EventsView({ data, update, navigate, route }: Props) {
 function EventList({ data, update, navigate }: Omit<Props, "route">) {
   const [filter, setFilter] = useState<Filter>("kommend");
   const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("");
+  const [ticketMode, setTicketMode] = useState("");
+  const [sort, setSort] = useState<SortState>({ key: "datum", direction: "asc" });
 
   const groups = useMemo(() => {
     const published = data.events.filter((e) => e.status === "published");
@@ -47,11 +51,97 @@ function EventList({ data, update, navigate }: Omit<Props, "route">) {
       kommend: sortEventsChronologically(published.filter((e) => !isPastEvent(e))),
       vergangen: sortEventsChronologically(published.filter((e) => isPastEvent(e))).reverse(),
       entwuerfe: sortEventsChronologically(data.events.filter((e) => e.status === "draft")),
+      alle: sortEventsChronologically(data.events),
     };
   }, [data.events]);
 
+  const requestCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const t of data.tickets) {
+      if (t.status === "cancelled") continue;
+      counts.set(t.eventId, (counts.get(t.eventId) ?? 0) + t.quantity);
+    }
+    return counts;
+  }, [data.tickets]);
+
+  const categoryOptions = useMemo(
+    () => [...new Set([...CATEGORIES, ...data.events.map((e) => e.category).filter(Boolean)])],
+    [data.events],
+  );
+
+  // Vergangene zuerst die neuesten, sonst chronologisch.
+  const changeFilter = (next: Filter) => {
+    setFilter(next);
+    setSort({ key: "datum", direction: next === "vergangen" || next === "alle" ? "desc" : "asc" });
+  };
+
   const q = query.trim().toLowerCase();
-  const list = groups[filter].filter((e) => !q || `${e.title} ${e.category} ${e.date}`.toLowerCase().includes(q));
+  const list = groups[filter].filter(
+    (e) =>
+      (!category || e.category === category) &&
+      (ticketMode === "" || (ticketMode === "none" ? !e.ticketMode : e.ticketMode === ticketMode)) &&
+      (!q || `${e.title} ${e.category} ${e.date} ${e.location} ${e.description}`.toLowerCase().includes(q)),
+  );
+  const filtersActive = Boolean(q || category || ticketMode);
+
+  const columns: Column<CmsEvent>[] = [
+    {
+      key: "datum",
+      header: "Datum",
+      className: "w-44 whitespace-nowrap",
+      sortValue: (e) => `${eventIso(e) ?? "0000"} ${timeToInput(e.time)}`,
+      cell: (e) => (
+        <>
+          <span className="text-stone-800">{shortDate(e)}</span>
+          {e.time ? <span className="block text-sm text-stone-500">{e.time}</span> : null}
+        </>
+      ),
+    },
+    {
+      key: "titel",
+      header: "Veranstaltung",
+      sortValue: (e) => e.title.toLowerCase(),
+      cell: (e) => (
+        <>
+          <span className="block font-medium text-stone-900">{e.title || "Ohne Titel"}</span>
+          {e.location ? <span className="text-sm text-stone-500">{e.location}</span> : null}
+        </>
+      ),
+    },
+    { key: "art", header: "Art", className: "whitespace-nowrap", sortValue: (e) => e.category, cell: (e) => e.category },
+    {
+      key: "karten",
+      header: "Karten",
+      className: "whitespace-nowrap",
+      sortValue: (e) => TICKET_MODES.find((m) => m.value === e.ticketMode)?.short || "~",
+      cell: (e) =>
+        e.ticketMode ? (
+          <Badge tone="blue">{TICKET_MODES.find((m) => m.value === e.ticketMode)?.short}</Badge>
+        ) : (
+          <span className="text-sm text-stone-400">keine Angabe</span>
+        ),
+    },
+    {
+      key: "plaetze",
+      header: "Reserviert",
+      className: "whitespace-nowrap text-right",
+      sortValue: (e) => requestCounts.get(e.id) ?? 0,
+      cell: (e) => {
+        const count = requestCounts.get(e.id);
+        return count ? <span className="font-medium text-stone-900">{count} {count === 1 ? "Platz" : "Plätze"}</span> : <span className="text-stone-400">–</span>;
+      },
+    },
+    {
+      key: "status",
+      header: "Hinweis",
+      cell: (e) => (
+        <span className="flex flex-wrap gap-1.5">
+          {e.status === "draft" ? <Badge tone="gray">Nicht sichtbar</Badge> : null}
+          {!eventIso(e) ? <Badge tone="amber">Datum prüfen</Badge> : null}
+        </span>
+      ),
+    },
+  ];
 
   const addEvent = () => {
     const created = newEvent();
@@ -71,53 +161,70 @@ function EventList({ data, update, navigate }: Omit<Props, "route">) {
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-4">
         <Segmented<Filter>
           value={filter}
-          onChange={setFilter}
+          onChange={changeFilter}
           options={[
             { value: "kommend", label: "Kommend", count: groups.kommend.length },
             { value: "vergangen", label: "Vergangen", count: groups.vergangen.length },
             { value: "entwuerfe", label: "Nicht sichtbar", count: groups.entwuerfe.length },
+            { value: "alle", label: "Alle", count: groups.alle.length },
           ]}
         />
-        <SearchInput value={query} onChange={setQuery} placeholder="Titel suchen …" />
+      </div>
+
+      <div className="mb-4 flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1">
+          <span className="text-sm font-medium text-stone-700">Suche</span>
+          <SearchInput value={query} onChange={setQuery} placeholder="Titel, Ort, Mitwirkende …" />
+        </label>
+        <FilterSelect
+          label="Art"
+          value={category}
+          onChange={setCategory}
+          options={[{ value: "", label: "Alle Arten" }, ...categoryOptions.map((c) => ({ value: c, label: c }))]}
+        />
+        <FilterSelect
+          label="Karten"
+          value={ticketMode}
+          onChange={setTicketMode}
+          options={[
+            { value: "", label: "Alle" },
+            ...TICKET_MODES.filter((m) => m.value).map((m) => ({ value: m.value, label: m.short })),
+            { value: "none", label: "Keine Angabe" },
+          ]}
+        />
+        {filtersActive ? (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setQuery("");
+              setCategory("");
+              setTicketMode("");
+            }}
+          >
+            Filter zurücksetzen
+          </Button>
+        ) : null}
       </div>
 
       {list.length === 0 ? (
         <EmptyState
-          title={q ? "Keine Treffer." : filter === "kommend" ? "Keine kommenden Termine." : filter === "entwuerfe" ? "Alle Termine sind sichtbar." : "Keine vergangenen Termine."}
-          text={filter === "kommend" && !q ? "Legen Sie eine neue Veranstaltung an — sie erscheint dann auf der Startseite." : undefined}
-          action={filter === "kommend" && !q ? <Button variant="primary" onClick={addEvent}>Neue Veranstaltung</Button> : undefined}
+          title={filtersActive ? "Keine Treffer." : filter === "kommend" ? "Keine kommenden Termine." : filter === "entwuerfe" ? "Alle Termine sind sichtbar." : "Keine Termine."}
+          text={filter === "kommend" && !filtersActive ? "Legen Sie eine neue Veranstaltung an — sie erscheint dann auf der Startseite." : undefined}
+          action={filter === "kommend" && !filtersActive ? <Button variant="primary" onClick={addEvent}>Neue Veranstaltung</Button> : undefined}
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
-          <ul className="divide-y divide-stone-100">
-            {list.map((e) => (
-              <li key={e.id}>
-                <button
-                  type="button"
-                  onClick={() => navigate({ section: "veranstaltungen", id: e.id })}
-                  className="grid w-full grid-cols-1 gap-1 px-6 py-5 text-left transition hover:bg-stone-50 sm:grid-cols-[11rem_1fr_auto] sm:items-center sm:gap-5"
-                >
-                  <span className="text-base text-stone-600">
-                    {shortDate(e)}
-                    {e.time ? <span className="block text-sm text-stone-500">{e.time}</span> : null}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block font-medium text-stone-900">{e.title || "Ohne Titel"}</span>
-                    <span className="text-sm text-stone-500">{e.category}</span>
-                  </span>
-                  <span className="flex flex-wrap gap-1.5">
-                    {e.status === "draft" ? <Badge tone="gray">Nicht sichtbar</Badge> : null}
-                    {e.ticketMode ? <Badge tone="blue">{TICKET_MODES.find((m) => m.value === e.ticketMode)?.short}</Badge> : null}
-                    {!eventIso(e) ? <Badge tone="amber">Datum prüfen</Badge> : null}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <DataTable
+          rows={list}
+          columns={columns}
+          rowKey={(e) => e.id}
+          sort={sort}
+          onSortChange={setSort}
+          onRowClick={(e) => navigate({ section: "veranstaltungen", id: e.id })}
+          resetKey={`${filter}|${q}|${category}|${ticketMode}`}
+        />
       )}
     </>
   );
