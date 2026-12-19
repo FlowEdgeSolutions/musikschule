@@ -3,8 +3,16 @@
 import { isUpcoming } from "@/lib/dates";
 import type { CmsData } from "@/lib/cms/types";
 import type { Navigate, Route, UpdateData } from "../AdminApp";
+import { ColumnChart, StackedBars, type StackSegment } from "../charts";
 import { newEvent, newPost, shortDate, sortEventsChronologically } from "../model";
+import { eventsPerMonth, seatsPerEvent, seatsPerWeek } from "../stats";
 import { Badge, Button, Card, PageHeader } from "../ui";
+
+const SEAT_SEGMENTS: StackSegment[] = [
+  { key: "new", label: "Neu", color: "#d00000" },
+  { key: "confirmed", label: "Bestätigt", color: "#059669" },
+  { key: "done", label: "Erledigt", color: "#a8a29e" },
+];
 
 type Props = {
   data: CmsData;
@@ -65,6 +73,47 @@ export function OverviewView({ data, update, navigate, counts }: Props) {
           </button>
         ))}
       </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <Card title="Reservierte Plätze pro Woche" description="Online-Anfragen der letzten 12 Wochen, ohne abgesagte. Rot ist die laufende Woche.">
+          <ColumnChart
+            data={seatsPerWeek(data)}
+            caption="Reservierte Plätze pro Woche"
+            labelHeader="Woche ab"
+            valueHeader="Plätze und Anfragen"
+            empty="In den letzten 12 Wochen sind keine Reservierungen eingegangen."
+          />
+        </Card>
+        <Card title="Termine pro Monat" description="Veröffentlichte Termine der nächsten 12 Monate. So sehen Sie, wo das Programm noch Lücken hat.">
+          <ColumnChart
+            data={eventsPerMonth(data)}
+            caption="Veröffentlichte Termine pro Monat"
+            labelHeader="Monat"
+            valueHeader="Termine"
+            empty="Für die nächsten 12 Monate sind noch keine Termine veröffentlicht."
+          />
+        </Card>
+      </div>
+
+      <Card
+        title="Reservierungen je Veranstaltung"
+        description="Kommende Termine mit Online-Reservierung. Abgesagte Anfragen zählen nicht mit."
+        className="mt-6"
+      >
+        <StackedBars
+          segments={SEAT_SEGMENTS}
+          rows={seatsPerEvent(data, (event) => navigate({ section: "veranstaltungen", id: event.id }))}
+          unit={["Platz", "Plätze"]}
+          empty="Zurzeit gibt es keine kommenden Termine mit Online-Reservierung."
+        />
+        {data.tickets.length > 0 ? (
+          <div className="mt-6 border-t border-stone-100 pt-4">
+            <Button variant="ghost" onClick={() => navigate({ section: "reservierungen" })}>
+              Alle Reservierungen ansehen <span aria-hidden>→</span>
+            </Button>
+          </div>
+        ) : null}
+      </Card>
 
       <Card title="Die nächsten Termine" className="mt-6">
         {next.length === 0 ? (
