@@ -1,0 +1,313 @@
+/* Startseite: Raumvermietung (#raeume) */
+
+.rent {
+  background: #2d2d2d;
+  overflow: hidden;
+  padding: 110px 8% 96px;
+  position: relative;
+}
+
+.rent__glow {
+  background: radial-gradient(circle at 20% 25%, rgba(208, 0, 0, 0.18), transparent 60%);
+  height: 100%;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 70%;
+}
+
+/* Einleitung links, Eckdaten rechts */
+.rent__intro {
+  align-items: center;
+  display: grid;
+  gap: 64px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  margin-bottom: 72px;
+  position: relative;
+}
+
+.rent__kicker {
+  color: #bdbdbd;
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  letter-spacing: 3.5px;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+.rent__title {
+  color: #ffffff;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(34px, 4.4vw, 58px);
+  font-weight: 500;
+  line-height: 1.08;
+}
+
+.rent__title span {
+  color: #ff3b3b;
+  display: block;
+  font-style: italic;
+}
+
+.rent__lead {
+  color: rgba(255, 255, 255, 0.78);
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 18px;
+  line-height: 1.7;
+  margin-top: 24px;
+  max-width: 560px;
+}
+
+.rent__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 36px;
+}
+
+.rent__phone {
+  color: rgba(255, 255, 255, 0.6);
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  margin-top: 22px;
+}
+
+.rent__phone a {
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
+  text-underline-offset: 4px;
+}
+
+.rent__phone a:hover {
+  text-decoration-color: #ffffff;
+}
+
+.rent__facts {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: grid;
+  gap: 1px;
+  grid-template-columns: repeat(2, 1fr);
+  margin: 0;
+}
+
+.rent__facts > div {
+  background: #2d2d2d;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  padding: 30px 28px;
+}
+
+.rent__facts dd {
+  color: #ffffff;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(32px, 3.4vw, 46px);
+  line-height: 1;
+  margin: 0;
+}
+
+.rent__facts dt {
+  color: rgba(255, 255, 255, 0.62);
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* Angebotskarten */
+.rent__grid {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  position: relative;
+}
+
+.rent__item {
+  display: flex;
+}
+
+.rent-card {
+  flex: 1;
+  background: #ffffff;
+  box-shadow: 0 26px 70px -30px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.rent-card:hover {
+  box-shadow: 0 34px 80px -30px rgba(0, 0, 0, 0.75);
+  transform: translateY(-6px);
+}
+
+.rent-card__image {
+  aspect-ratio: 16 / 10;
+  background: #262626;
+  overflow: hidden;
+  position: relative;
+}
+
+.rent-card__image img {
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rent-card:hover .rent-card__image img {
+  transform: scale(1.05);
+}
+
+.rent-card__badge {
+  background: #d00000;
+  color: #ffffff;
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  left: 18px;
+  letter-spacing: 2.5px;
+  padding: 7px 12px;
+  position: absolute;
+  text-transform: uppercase;
+  top: 18px;
+}
+
+.rent-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 30px 30px 32px;
+}
+
+.rent-card__body h3 {
+  color: #0a0a0a;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.rent-card__text {
+  color: rgba(0, 0, 0, 0.7);
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  margin-top: 12px;
+}
+
+.rent-card__details {
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 20px 0 0;
+}
+
+.rent-card__details li {
+  color: #262626;
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  padding-left: 26px;
+  position: relative;
+}
+
+.rent-card__details li::before {
+  border-bottom: 2px solid #d00000;
+  border-right: 2px solid #d00000;
+  content: "";
+  height: 10px;
+  left: 4px;
+  position: absolute;
+  top: 3px;
+  transform: rotate(45deg);
+  width: 5px;
+}
+
+.rent-card__uses {
+  color: #262626;
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  margin: 18px 0 26px;
+}
+
+.rent-card__uses span {
+  color: rgba(0, 0, 0, 0.5);
+  display: block;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+/* Knopf unten bündig, auch bei unterschiedlich langen Texten */
+.rent-card__cta {
+  align-items: center;
+  background: #0a0a0a;
+  border: 0;
+  color: #ffffff;
+  display: flex;
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  justify-content: space-between;
+  letter-spacing: 2px;
+  margin-top: auto;
+  padding: 17px 22px;
+  text-transform: uppercase;
+  transition: background 0.2s ease;
+  width: 100%;
+}
+
+.rent-card__cta:hover,
+.rent-card__cta:focus-visible {
+  background: #d00000;
+}
+
+.rent__note {
+  color: rgba(255, 255, 255, 0.6);
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  margin-top: 40px;
+  position: relative;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rent-card,
+  .rent-card__image img {
+    transition: none;
+  }
+
+  .rent-card:hover {
+    transform: none;
+  }
+
+  .rent-card:hover .rent-card__image img {
+    transform: none;
+  }
+}
+
+@media (max-width: 1000px) {
+  .rent__intro {
+    gap: 44px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rent__grid {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0 auto;
+    max-width: 560px;
+  }
+}
+
+@media (max-width: 560px) {
+  .rent {
+    padding: 80px 6% 72px;
+  }
+
+  .rent__facts > div {
+    padding: 22px 18px;
+  }
+}
