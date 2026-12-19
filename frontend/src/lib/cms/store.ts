@@ -19,27 +19,48 @@ export const getCmsData = async (): Promise<CmsData> => {
     getDb().select().from(ticketRequests).orderBy(asc(ticketRequests.createdAt)),
   ]);
 
-  const site = siteRows[0];
+  return {
+    ...combineWithDefaults(siteRows[0], eventRows, postRows),
+    tickets: ticketRows.map(toTicketRequest).reverse(),
+  };
+};
 
-  // Vor dem ersten Seed ist die Datenbank leer — dann rendert die Website die Standardinhalte.
-  if (!site) return cloneDefaultData();
+/**
+ * Fehlt der Datensatz mit den Seitentexten (Seed nie gelaufen), gelten für die
+ * Texte die Standardinhalte — Termine und Beiträge kommen trotzdem aus der
+ * Datenbank, sobald dort welche stehen. Früher wurden in diesem Fall die
+ * Demo-Termine gezeigt und die eingespielten Termine ignoriert; ein Speichern im
+ * Admin hätte die echten Termine dann sogar durch die Demo-Termine ersetzt.
+ */
+const combineWithDefaults = (
+  site: typeof siteContent.$inferSelect | undefined,
+  eventRows: (typeof events.$inferSelect)[],
+  postRows: (typeof posts.$inferSelect)[],
+): Omit<CmsData, "tickets"> => {
+  const fallback = cloneDefaultData();
+  const databaseIsEmpty = !site && eventRows.length === 0 && postRows.length === 0;
+
+  if (databaseIsEmpty) {
+    return { site: fallback.site, events: fallback.events, posts: fallback.posts, updatedAt: fallback.updatedAt };
+  }
 
   return {
-    site: {
-      heroEyebrow: site.heroEyebrow,
-      heroTitleLine1: site.heroTitleLine1,
-      heroTitleAccent: site.heroTitleAccent,
-      heroTitleLine2: site.heroTitleLine2,
-      heroSubtitle: site.heroSubtitle,
-      aboutKicker: site.aboutKicker,
-      aboutTitleLine1: site.aboutTitleLine1,
-      aboutTitleAccent: site.aboutTitleAccent,
-      aboutLead: site.aboutLead,
-    },
+    site: site
+      ? {
+          heroEyebrow: site.heroEyebrow,
+          heroTitleLine1: site.heroTitleLine1,
+          heroTitleAccent: site.heroTitleAccent,
+          heroTitleLine2: site.heroTitleLine2,
+          heroSubtitle: site.heroSubtitle,
+          aboutKicker: site.aboutKicker,
+          aboutTitleLine1: site.aboutTitleLine1,
+          aboutTitleAccent: site.aboutTitleAccent,
+          aboutLead: site.aboutLead,
+        }
+      : fallback.site,
     events: eventRows.map(toCmsEvent),
     posts: postRows.map(toCmsPost),
-    tickets: ticketRows.map(toTicketRequest).reverse(),
-    updatedAt: site.updatedAt.toISOString(),
+    updatedAt: site ? site.updatedAt.toISOString() : fallback.updatedAt,
   };
 };
 
