@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Envelope, MapPin, Phone } from "./icons";
 import { contact } from "./contact";
 import { fonts, tokens } from "./theme";
@@ -79,16 +80,17 @@ export const Footer = () => (
         </h4>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {[
-            { label: "Akademie", href: "/#akademie" },
+            { label: "Die Akademie", href: "/akademie" },
+            { label: "Dozenten", href: "/akademie#dozenten" },
             { label: "Veranstaltungen", href: "/#veranstaltungen" },
             { label: "Aktuelles", href: "/#aktuelles" },
             { label: "Räume mieten", href: "/#raeume" },
             { label: "Impressum", href: "/impressum" },
             { label: "Datenschutz", href: "/datenschutz" },
           ].map((l) => (
-            <a key={l.label} href={l.href} className="footer-link" style={{ fontFamily: fonts.body, fontSize: 14 }}>
+            <Link key={l.label} href={l.href} className="footer-link" style={{ fontFamily: fonts.body, fontSize: 14 }}>
               {l.label}
-            </a>
+            </Link>
           ))}
         </div>
       </div>

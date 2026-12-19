@@ -192,3 +192,289 @@ body {
   color: #d00000;
   text-underline-offset: 3px;
 }
+
+/* Inhaltsseiten (Akademie) und „Über die Akademie“ auf der Startseite */
+.page-width {
+  margin: 0 auto;
+  max-width: 1180px;
+}
+
+.two-col {
+  align-items: start;
+  display: grid;
+  gap: 64px;
+  grid-template-columns: 1fr 1fr;
+}
+
+.lead-text {
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 19px;
+  line-height: 1.7;
+}
+
+.body-text {
+  color: rgba(0, 0, 0, 0.72);
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+.body-text + .body-text {
+  margin-top: 16px;
+}
+
+.info-panel {
+  background: #f7f7f7;
+  border-top: 2px solid #d00000;
+  padding: 36px;
+}
+
+.panel-title {
+  color: #0a0a0a;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 22px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.check-list {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+}
+
+.check-list li {
+  color: #262626;
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  padding-left: 28px;
+  position: relative;
+}
+
+.check-list li::before {
+  background: #d00000;
+  content: "";
+  height: 1px;
+  left: 0;
+  position: absolute;
+  top: 12px;
+  width: 16px;
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip-list span {
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  color: #262626;
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  padding: 6px 12px;
+}
+
+.year-steps {
+  counter-reset: none;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(5, 1fr);
+  list-style: none;
+  margin-top: 28px;
+}
+
+.year-steps li {
+  border-top: 1px solid rgba(0, 0, 0, 0.16);
+  color: #262626;
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  padding-top: 16px;
+}
+
+.year-steps span {
+  color: #d00000;
+  display: block;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+
+.teacher-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+}
+
+.teacher-card {
+  align-items: start;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 112px 1fr;
+  padding: 24px;
+}
+
+.teacher-card__photo {
+  border-radius: 50%;
+  height: 112px;
+  object-fit: cover;
+  width: 112px;
+}
+
+.teacher-card h3 {
+  color: #0a0a0a;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.teacher-card__subject {
+  color: #d00000;
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  margin: 4px 0 10px;
+  text-transform: uppercase;
+}
+
+.teacher-card__bio {
+  color: rgba(0, 0, 0, 0.68);
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.quote {
+  border-left: 2px solid #d00000;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 21px;
+  font-style: italic;
+  line-height: 1.5;
+  margin: 16px 0 20px;
+  padding-left: 20px;
+}
+
+.quote--large {
+  color: #0a0a0a;
+  font-size: 28px;
+  line-height: 1.45;
+  margin-top: 56px;
+}
+
+.quote footer {
+  color: rgba(0, 0, 0, 0.55);
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  font-style: normal;
+  margin-top: 16px;
+}
+
+.btn {
+  align-items: center;
+  display: inline-flex;
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 10px;
+  letter-spacing: 2px;
+  padding: 16px 32px;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.btn--primary {
+  background: #d00000;
+  color: #ffffff;
+}
+
+.btn--primary:hover {
+  background: #a80000;
+}
+
+.btn--outline {
+  border: 1px solid rgba(255, 255, 255, 0.44);
+  color: #ffffff;
+}
+
+.btn--outline:hover {
+  border-color: #ffffff;
+}
+
+.fact-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 36px;
+  padding-top: 28px;
+}
+
+.fact-row strong {
+  color: #ffffff;
+  display: block;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.fact-row span {
+  color: rgba(255, 255, 255, 0.6);
+  display: block;
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 6px;
+}
+
+@media (max-width: 900px) {
+  .two-col {
+    gap: 40px;
+    grid-template-columns: 1fr;
+  }
+
+  .year-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .fact-row {
+    grid-template-columns: 1fr;
+  }
+
+  .teacher-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .teacher-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fact-row--light {
+  border-top-color: rgba(0, 0, 0, 0.12);
+}
+
+.fact-row--light strong {
+  color: #0a0a0a;
+}
+
+.fact-row--light span {
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.btn--outline-dark {
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  color: #0a0a0a;
+}
+
+.btn--outline-dark:hover {
+  border-color: #0a0a0a;
+}

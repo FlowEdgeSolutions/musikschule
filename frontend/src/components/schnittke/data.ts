@@ -1,5 +1,5 @@
 export const navLinks = [
-  { label: "Akademie", href: "/#akademie" },
+  { label: "Akademie", href: "/akademie" },
   { label: "Veranstaltungen", href: "/#veranstaltungen" },
   { label: "Aktuelles", href: "/#aktuelles" },
   { label: "Räume", href: "/#raeume" },
