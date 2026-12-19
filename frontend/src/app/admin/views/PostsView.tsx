@@ -122,7 +122,13 @@ function PostEditor({ post, update, navigate }: { post: CmsPost; update: UpdateD
               />
             </div>
             <Field label="Kurztext" rows={3} value={post.excerpt} onChange={(excerpt) => set({ excerpt })} hint="Erscheint auf der Startseite unter der Überschrift." />
-            <Field label="Ausführlicher Text" rows={8} value={post.body} onChange={(body) => set({ body })} />
+            <Field
+              label="Ausführlicher Text"
+              rows={12}
+              value={post.body}
+              onChange={(body) => set({ body })}
+              hint="Leerzeile = neuer Absatz · „## “ am Zeilenanfang = Zwischenüberschrift · „- “ = Aufzählung · **fett** · [Linktext](https://…)"
+            />
           </div>
         </Card>
 

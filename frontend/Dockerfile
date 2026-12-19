@@ -31,6 +31,8 @@ COPY --from=build --chown=nextjs:nodejs /app/drizzle ./drizzle
 COPY --from=build --chown=nextjs:nodejs /app/scripts/migrate.mjs ./scripts/migrate.mjs
 # Einmaliger Import der Termine der alten WordPress-Seite (siehe scripts/import-events.mjs).
 COPY --from=build --chown=nextjs:nodejs /app/scripts/import-events.mjs ./scripts/import-events.mjs
+# Beiträge der alten Seite (siehe scripts/import-posts.mjs).
+COPY --from=build --chown=nextjs:nodejs /app/scripts/import-posts.mjs ./scripts/import-posts.mjs
 COPY --from=build --chown=nextjs:nodejs /app/scripts/data ./scripts/data
 
 # Der Standalone-Trace kopiert von drizzle-orm nur die Dateien, die die App

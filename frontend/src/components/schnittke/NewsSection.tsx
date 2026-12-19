@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { CmsPost } from "@/lib/cms/types";
 import { formatGermanDate } from "@/lib/dates";
 import { fonts, tokens } from "./theme";
@@ -47,17 +48,20 @@ export const NewsSection = ({ posts }: { posts: CmsPost[] }) => {
         <div className="news-grid">
           {publishedPosts.map((post) => (
             <article className="news-card" key={post.id}>
-              {post.imageUrl ? (
-                <div className="news-card__image">
-                  <Image src={post.imageUrl} alt={post.imageAlt || post.title} fill sizes="(max-width: 768px) 100vw, 33vw" />
+              <Link href={`/aktuelles/${post.slug}`} className="news-card__link">
+                {post.imageUrl ? (
+                  <div className="news-card__image">
+                    <Image src={post.imageUrl} alt={post.imageAlt || post.title} fill sizes="(max-width: 768px) 100vw, 33vw" />
+                  </div>
+                ) : null}
+                <div className="news-card__body">
+                  <p>{post.category}</p>
+                  <h3>{post.title}</h3>
+                  <span>{formatGermanDate(post.publishedAt)}</span>
+                  <p>{post.excerpt}</p>
+                  <span className="news-card__more">Weiterlesen →</span>
                 </div>
-              ) : null}
-              <div className="news-card__body">
-                <p>{post.category}</p>
-                <h3>{post.title}</h3>
-                <span>{formatGermanDate(post.publishedAt)}</span>
-                <p>{post.excerpt}</p>
-              </div>
+              </Link>
             </article>
           ))}
         </div>
