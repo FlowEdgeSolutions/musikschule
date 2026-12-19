@@ -1,7 +1,18 @@
+# Protokolle begrenzen: ohne Obergrenze wachsen sie unbemerkt, bis die
+# Festplatte voll ist und der Server stehen bleibt.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
+    logging: *logging
+    # Bewusst ohne "ports:" — die Datenbank ist nur im internen Docker-Netz
+    # erreichbar, nie aus dem Internet.
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -30,6 +41,14 @@ services:
     build:
       context: ../../frontend
     restart: unless-stopped
+    logging: *logging
+    # Die Anwendung läuft ohne Root-Rechte (siehe Dockerfile). Zusätzlich alle
+    # Sonderrechte entziehen: gelingt ein Einbruch in die Anwendung, bleibt er
+    # im Container gefangen.
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     environment:
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
@@ -47,13 +66,17 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    logging: *logging
     ports:
       - "80:80"
       - "443:443"
     environment:
       SITE_ADDRESSES: ${SITE_ADDRESSES}
+      CADDY_TLS: ${CADDY_TLS:-}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Cloudflare-Origin-Zertifikat; der Ordner darf leer sein.
+      - ./certs:/etc/caddy/certs:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:

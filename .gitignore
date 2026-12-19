@@ -42,3 +42,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Cloudflare-Origin-Zertifikat samt privatem Schlüssel (siehe infra/ionos/DEPLOY.md)
+infra/ionos/certs/

@@ -16,6 +16,8 @@ type TicketForm = {
   phone: string;
   quantity: string;
   note: string;
+  /** Fangfeld gegen Bots — bleibt bei echten Besuchern leer. */
+  website: string;
 };
 
 const emptyTicketForm: TicketForm = {
@@ -24,6 +26,7 @@ const emptyTicketForm: TicketForm = {
   phone: "",
   quantity: "1",
   note: "",
+  website: "",
 };
 
 const MONTHS_SHORT = ["Jan", "Feb", "März", "April", "Mai", "Juni", "Juli", "Aug", "Sept", "Okt", "Nov", "Dez"];
@@ -405,17 +408,20 @@ export const EventsSection = ({ events }: { events: CmsEvent[] }) => {
             <div className="ticket-modal__grid">
               <input
                 placeholder="Name"
+                maxLength={120}
                 value={form.name}
                 onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
               />
               <input
                 placeholder="E-Mail"
                 type="email"
+                maxLength={200}
                 value={form.email}
                 onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
               />
               <input
                 placeholder="Telefon"
+                maxLength={40}
                 value={form.phone}
                 onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))}
               />
@@ -428,8 +434,20 @@ export const EventsSection = ({ events }: { events: CmsEvent[] }) => {
                 onChange={(event) => setForm((current) => ({ ...current, quantity: event.target.value }))}
               />
             </div>
+            {/* Fangfeld: per CSS aus dem sichtbaren Bereich geschoben, für Screenreader und Tab-Taste ausgeblendet. */}
+            <input
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={form.website}
+              onChange={(event) => setForm((current) => ({ ...current, website: event.target.value }))}
+              style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+            />
             <textarea
               placeholder="Nachricht"
+              maxLength={2000}
               rows={4}
               value={form.note}
               onChange={(event) => setForm((current) => ({ ...current, note: event.target.value }))}

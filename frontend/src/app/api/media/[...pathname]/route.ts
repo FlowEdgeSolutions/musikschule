@@ -13,6 +13,10 @@ export async function GET(
 
   if (!filePath) return new NextResponse("Not found", { status: 404 });
 
+  // Nur bekannte Bildformate ausliefern — nie etwas, das der Browser als Seite ausführen könnte.
+  const contentType = contentTypeFor(filePath);
+  if (!contentType) return new NextResponse("Not found", { status: 404 });
+
   try {
     const info = await stat(filePath);
     if (!info.isFile()) return new NextResponse("Not found", { status: 404 });
@@ -21,8 +25,10 @@ export async function GET(
 
     return new NextResponse(new Uint8Array(file), {
       headers: {
-        "content-type": contentTypeFor(filePath),
+        "content-type": contentType,
         "content-length": String(info.size),
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'none'; sandbox",
         // Der Dateiname enthält einen Zeitstempel — eine URL zeigt immer auf dieselbe Datei.
         "cache-control": "public, max-age=2592000, immutable",
       },

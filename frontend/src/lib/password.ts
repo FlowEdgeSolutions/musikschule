@@ -34,27 +34,32 @@ export const verifyPassword = async (password: string, stored: string) => {
   if (!stored) return false;
 
   if (!stored.startsWith("scrypt:")) {
-    // Altbestand: blankes SHA-256 ohne Salt. Funktioniert weiter, damit niemand
-    // ausgesperrt wird — bitte mit `npm run admin:hash` neu erzeugen.
-    console.warn(
-      "ADMIN_PASSWORD_HASH liegt im alten SHA-256-Format vor. Bitte mit `npm run admin:hash` neu erzeugen.",
+    // Das frühere Format (SHA-256 ohne Salt) wird nicht mehr akzeptiert: ein
+    // solcher Hash lässt sich nach einem Datenleck in Sekunden zurückrechnen.
+    console.error(
+      "ADMIN_PASSWORD_HASH hat kein gültiges Format. Bitte mit `npm run admin:hash` neu erzeugen.",
     );
-    const actual = crypto.createHash("sha256").update(password, "utf8").digest("hex");
-    return timingSafeEquals(Buffer.from(actual), Buffer.from(stored));
+    return false;
   }
 
   const [, n, r, p, salt, hash] = stored.split(":");
   const params = { N: Number(n), r: Number(r), p: Number(p) };
 
-  if (!Number.isFinite(params.N) || !Number.isFinite(params.r) || !Number.isFinite(params.p)) {
+  if (!Number.isFinite(params.N) || !Number.isFinite(params.r) || !Number.isFinite(params.p) || !salt || !hash) {
     return false;
   }
 
   const expected = Buffer.from(hash, "base64");
-  const derived = await scrypt(password, Buffer.from(salt, "base64"), expected.length, {
-    ...params,
-    maxmem: MAXMEM,
-  });
 
-  return timingSafeEquals(derived, expected);
+  try {
+    const derived = await scrypt(password, Buffer.from(salt, "base64"), expected.length, {
+      ...params,
+      maxmem: MAXMEM,
+    });
+
+    return timingSafeEquals(derived, expected);
+  } catch {
+    // Ungültige scrypt-Parameter im gespeicherten Hash.
+    return false;
+  }
 };

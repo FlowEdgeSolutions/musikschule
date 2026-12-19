@@ -65,6 +65,28 @@ const combineWithDefaults = (
 };
 
 /**
+ * Daten für die öffentliche Website: nur Veröffentlichtes und keine
+ * Ticketanfragen. Entwürfe und Kundendaten (Namen, E-Mail-Adressen) dürfen
+ * gar nicht erst in die Nähe der Seite kommen, die an Besucher ausgeliefert wird.
+ */
+export const getPublicCmsData = async (): Promise<CmsData> => {
+  const [siteRows, eventRows, postRows] = await Promise.all([
+    getDb().select().from(siteContent).where(eq(siteContent.id, 1)).limit(1),
+    getDb().select().from(events).where(eq(events.status, "published")).orderBy(asc(events.sortOrder)),
+    getDb().select().from(posts).where(eq(posts.status, "published")).orderBy(asc(posts.sortOrder)),
+  ]);
+
+  const data = combineWithDefaults(siteRows[0], eventRows, postRows);
+
+  return {
+    ...data,
+    events: data.events.filter((item) => item.status === "published"),
+    posts: data.posts.filter((item) => item.status === "published"),
+    tickets: [],
+  };
+};
+
+/**
  * Das Admin-UI schickt den kompletten Datensatz zurück. Events und Posts werden
  * deshalb abgeglichen (fehlende löschen, vorhandene upserten).
  *
@@ -158,10 +180,17 @@ export const findBookableEvent = async (eventId: string) => {
   return event;
 };
 
-export const uploadCmsFile = async (file: File) => {
-  const extension = path.extname(file.name).toLowerCase() || ".bin";
+/**
+ * `extension` und `contentType` kommen aus der Inhaltsprüfung (detectImageType),
+ * nicht aus dem Dateinamen — siehe api/admin/upload/route.ts.
+ */
+export const uploadCmsFile = async (
+  file: File,
+  bytes: Buffer,
+  { extension, contentType }: { extension: string; contentType: string },
+) => {
   const safeBase = path
-    .basename(file.name, extension)
+    .basename(file.name, path.extname(file.name))
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "")
@@ -169,14 +198,14 @@ export const uploadCmsFile = async (file: File) => {
   const filename = `${Date.now()}-${safeBase || "datei"}${extension}`;
 
   await mkdir(UPLOAD_DIR, { recursive: true });
-  await writeFile(path.join(UPLOAD_DIR, filename), Buffer.from(await file.arrayBuffer()));
+  await writeFile(path.join(UPLOAD_DIR, filename), bytes);
 
   const url = `${MEDIA_URL_PREFIX}/${filename}`;
 
   await getDb().insert(mediaAssets).values({
     id: crypto.randomUUID(),
     filename: file.name.slice(0, 255),
-    contentType: file.type || "application/octet-stream",
+    contentType,
     path: filename,
     url,
     size: file.size,

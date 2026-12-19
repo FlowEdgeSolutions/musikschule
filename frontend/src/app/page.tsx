@@ -1,5 +1,5 @@
 import SchnittkeAkademie from "@/components/schnittke/SchnittkeAkademie";
-import { getCmsData } from "@/lib/cms/store";
+import { getPublicCmsData } from "@/lib/cms/store";
 import { contact, siteUrl } from "@/components/schnittke/contact";
 
 const structuredData = {
@@ -25,7 +25,7 @@ const structuredData = {
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
-  const cmsData = await getCmsData();
+  const cmsData = await getPublicCmsData();
 
   return (
     <>
