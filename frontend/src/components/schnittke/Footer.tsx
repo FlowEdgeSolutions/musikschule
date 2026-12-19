@@ -82,6 +82,10 @@ export const Footer = () => (
           {[
             { label: "Die Akademie", href: "/akademie" },
             { label: "Dozenten", href: "/akademie#dozenten" },
+            { label: "Alfred Schnittke", href: "/alfred-schnittke" },
+            { label: "Das Haus", href: "/haus" },
+            { label: "Fördern", href: "/foerdern" },
+            { label: "Mediathek", href: "/mediathek" },
             { label: "Veranstaltungen", href: "/#veranstaltungen" },
             { label: "Aktuelles", href: "/#aktuelles" },
             { label: "Räume mieten", href: "/#raeume" },

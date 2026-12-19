@@ -18,6 +18,8 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob:",
   "font-src 'self'",
   `connect-src 'self'${isDev ? " ws:" : ""}`,
+  // Videos der Mediathek: nur über youtube-nocookie.com und erst nach Klick (components/schnittke/VideoEmbed.tsx).
+  "frame-src https://www.youtube-nocookie.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
