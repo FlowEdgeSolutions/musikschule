@@ -100,7 +100,7 @@ export const AboutStrip = ({ site }: { site: SiteContent }) => (
           <Link className="btn btn--primary" href="/akademie">
             Die Akademie kennenlernen <ArrowRight size={16} color={tokens.color.warmWhite} />
           </Link>
-          <Link className="btn btn--outline-dark" href="/#kontakt">
+          <Link className="btn btn--outline-dark" href="/kontakt">
             Kontakt
           </Link>
         </div>

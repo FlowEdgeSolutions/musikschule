@@ -12,6 +12,7 @@ const pages: MetadataRoute.Sitemap = [
   { url: `${siteUrl}/haus`, changeFrequency: "yearly", priority: 0.7 },
   { url: `${siteUrl}/foerdern`, changeFrequency: "yearly", priority: 0.6 },
   { url: `${siteUrl}/mediathek`, changeFrequency: "yearly", priority: 0.5 },
+  { url: `${siteUrl}/kontakt`, changeFrequency: "yearly", priority: 0.6 },
   { url: `${siteUrl}/impressum`, changeFrequency: "yearly", priority: 0.2 },
   { url: `${siteUrl}/datenschutz`, changeFrequency: "yearly", priority: 0.2 },
 ];

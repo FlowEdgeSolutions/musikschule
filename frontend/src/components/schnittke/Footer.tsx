@@ -89,6 +89,7 @@ export const Footer = () => (
             { label: "Veranstaltungen", href: "/#veranstaltungen" },
             { label: "Aktuelles", href: "/#aktuelles" },
             { label: "Räume mieten", href: "/#raeume" },
+            { label: "Kontakt", href: "/kontakt" },
             { label: "Impressum", href: "/impressum" },
             { label: "Datenschutz", href: "/datenschutz" },
           ].map((l) => (
