@@ -57,31 +57,86 @@ const renderInline = (text: string, keyPrefix: string): ReactNode[] => {
 const withLineBreaks = (text: string, keyPrefix: string) =>
   text.split("\n").flatMap((line, i) => (i === 0 ? renderInline(line, `${keyPrefix}-${i}`) : [<br key={`${keyPrefix}-br-${i}`} />, ...renderInline(line, `${keyPrefix}-${i}`)]));
 
-export const RichText = ({ text }: { text: string }) => {
-  const blocks = text.replace(/\r\n/g, "\n").trim().split(/\n\s*\n/);
+const toBlocks = (text: string) => text.replace(/\r\n/g, "\n").trim().split(/\n\s*\n/);
 
-  return (
-    <div className="rich-text">
-      {blocks.map((block, i) => {
-        const key = `b${i}`;
-        if (block.startsWith("## ")) return <h2 key={key}>{renderInline(block.slice(3).trim(), key)}</h2>;
+/** Sprungmarke für eine Zwischenüberschrift, z. B. "Der Saal" -> "der-saal". */
+const anchorFor = (heading: string) =>
+  plainText(heading)
+    .toLowerCase()
+    .replace(/ä/g, "ae")
+    .replace(/ö/g, "oe")
+    .replace(/ü/g, "ue")
+    .replace(/ß/g, "ss")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
 
-        const lines = block.split("\n");
-        if (lines.every((line) => line.trimStart().startsWith("- "))) {
-          return (
-            <ul key={key}>
-              {lines.map((line, j) => (
-                <li key={`${key}-${j}`}>{renderInline(line.trimStart().slice(2), `${key}-${j}`)}</li>
-              ))}
-            </ul>
-          );
-        }
+/** Zwischenüberschriften eines Beitrags, für das Inhaltsverzeichnis. */
+export const headingsOf = (text: string) =>
+  toBlocks(text)
+    .filter((block) => block.startsWith("## "))
+    .map((block) => {
+      const title = block.slice(3).trim();
+      return { id: anchorFor(title), title: plainText(title) };
+    });
 
-        return <p key={key}>{withLineBreaks(block, key)}</p>;
-      })}
-    </div>
-  );
-};
+/** Ungefähre Lesezeit in Minuten (200 Wörter pro Minute). */
+export const readingMinutes = (text: string) => Math.max(1, Math.round(plainText(text).split(/\s+/).filter(Boolean).length / 200));
+
+const isList = (block: string) => block.split("\n").every((line) => line.trimStart().startsWith("- "));
+const isCard = (block: string) => !block.startsWith("## ") && !isList(block) && block.split("\n").length >= 2;
+
+/** Direkt aufeinanderfolgende Kasten-Absätze (Adresse, dann Telefon/E-Mail) bilden einen Kasten. */
+const groupBlocks = (blocks: string[]) =>
+  blocks.reduce<(string | string[])[]>((groups, block) => {
+    const last = groups[groups.length - 1];
+    if (isCard(block)) {
+      if (Array.isArray(last)) last.push(block);
+      else groups.push([block]);
+    } else {
+      groups.push(block);
+    }
+    return groups;
+  }, []);
+
+export const RichText = ({ text, dropCap = false }: { text: string; dropCap?: boolean }) => (
+  <div className={dropCap ? "rich-text rich-text--dropcap" : "rich-text"}>
+    {groupBlocks(toBlocks(text)).map((block, i) => {
+      const key = `b${i}`;
+
+      // Adressen, Kontodaten und Kontakte stehen über mehrere Zeilen: als Kasten absetzen.
+      if (Array.isArray(block)) {
+        return (
+          <div key={key} className="rich-text__card">
+            {block.map((part, j) => (
+              <p key={`${key}-${j}`}>{withLineBreaks(part, `${key}-${j}`)}</p>
+            ))}
+          </div>
+        );
+      }
+
+      if (block.startsWith("## ")) {
+        const title = block.slice(3).trim();
+        return (
+          <h2 key={key} id={anchorFor(title)}>
+            {renderInline(title, key)}
+          </h2>
+        );
+      }
+
+      if (isList(block)) {
+        return (
+          <ul key={key}>
+            {block.split("\n").map((line, j) => (
+              <li key={`${key}-${j}`}>{renderInline(line.trimStart().slice(2), `${key}-${j}`)}</li>
+            ))}
+          </ul>
+        );
+      }
+
+      return <p key={key}>{withLineBreaks(block, key)}</p>;
+    })}
+  </div>
+);
 
 /** Text ohne Formatierungszeichen, z. B. für Vorschauen und Metadaten. */
 export const plainText = (text: string) =>
