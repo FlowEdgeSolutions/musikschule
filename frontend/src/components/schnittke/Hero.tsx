@@ -20,7 +20,7 @@ export const Hero = ({ site }: { site: SiteContent }) => {
   const heroY = useTransform(scrollYProgress, [0, 1], [0, 120]);
 
   return (
-    <div ref={heroRef} style={{ position: "relative", height: "92svh", minHeight: 560, maxHeight: 820, overflow: "hidden" }}>
+    <div ref={heroRef} style={{ position: "relative", height: "100svh", minHeight: 640, maxHeight: 1100, overflow: "hidden" }}>
       <motion.div style={{ opacity: heroOpacity, scale: heroScale, position: "absolute", inset: 0 }}>
         <Image
           src="/Images/WebsiteBilder/ASAI_Saal_5-980x408.jpg"
@@ -58,7 +58,8 @@ export const Hero = ({ site }: { site: SiteContent }) => {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          padding: "0 8%",
+          // Oben Platz für das feste Menü, damit Linie und Zeile darüber nie unter dem Logo landen.
+          padding: "120px 8% 48px",
         }}
       >
         <motion.div
@@ -91,11 +92,11 @@ export const Hero = ({ site }: { site: SiteContent }) => {
           transition={{ duration: 1, delay: 0.9, ease: [0.22, 1, 0.36, 1] }}
           style={{
             fontFamily: fonts.display,
-            fontSize: "clamp(38px, 6vw, 82px)",
+            fontSize: "clamp(38px, 5vw, 72px)",
             fontWeight: 500,
             color: tokens.color.warmWhite,
             lineHeight: 1.08,
-            maxWidth: 800,
+            maxWidth: 960,
             letterSpacing: 0,
             textShadow: "0 22px 60px rgba(0,0,0,0.32)",
           }}
@@ -176,43 +177,6 @@ export const Hero = ({ site }: { site: SiteContent }) => {
         </motion.div>
       </motion.div>
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 2.5 }}
-        style={{
-          position: "absolute",
-          bottom: 40,
-          left: "50%",
-          transform: "translateX(-50%)",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 8,
-          zIndex: 2,
-        }}
-      >
-        <span
-          style={{
-            fontFamily: fonts.body,
-            fontSize: 10,
-            letterSpacing: 3,
-            color: "rgba(255,255,255,0.58)",
-            textTransform: "uppercase",
-          }}
-        >
-          Entdecken
-        </span>
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-          style={{
-            width: 1,
-            height: 40,
-            background: `linear-gradient(to bottom, ${tokens.color.gold}, transparent)`,
-          }}
-        />
-      </motion.div>
     </div>
   );
 };
