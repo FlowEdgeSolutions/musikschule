@@ -89,5 +89,6 @@ export const defaultCmsData: CmsData = {
     },
   ],
   tickets: [],
+  contacts: [],
   updatedAt: new Date().toISOString(),
 };

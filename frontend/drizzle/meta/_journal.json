@@ -15,6 +15,13 @@
       "when": 1797633439877,
       "tag": "0001_ticket_mode",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797676843124,
+      "tag": "0002_contact_requests",
+      "breakpoints": true
     }
   ]
 }

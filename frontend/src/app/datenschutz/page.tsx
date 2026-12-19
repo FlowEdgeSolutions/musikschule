@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 
 // PLATZHALTER: Die bisherige Website hatte keine Datenschutzerklärung.
 // Der vollständige Text muss von der Akademie kommen (Generator oder Anwalt) und
-// beschreiben, was diese Seite tatsächlich verarbeitet: Reservierungsanfragen
-// (Name, E-Mail, Telefon), Server-Logs beim Hosting (IONOS) und ggf. Cloudflare.
+// beschreiben, was diese Seite tatsächlich verarbeitet: Reservierungs- und Kontaktanfragen
+// (Name, E-Mail, Telefon, Nachricht), Server-Logs beim Hosting (IONOS) und ggf. Cloudflare.
 export default function DatenschutzPage() {
   return (
     <LegalPage title="Datenschutz">

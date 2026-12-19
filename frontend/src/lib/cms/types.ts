@@ -58,10 +58,25 @@ export type TicketRequest = {
   createdAt: string;
 };
 
+export type ContactStatus = "new" | "done";
+
+export type ContactRequest = {
+  id: string;
+  /** Worum es geht, z. B. "Studium" oder "Mietanfrage: Konzertsaal". */
+  topic: string;
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+  status: ContactStatus;
+  createdAt: string;
+};
+
 export type CmsData = {
   site: SiteContent;
   events: CmsEvent[];
   posts: CmsPost[];
   tickets: TicketRequest[];
+  contacts: ContactRequest[];
   updatedAt: string;
 };

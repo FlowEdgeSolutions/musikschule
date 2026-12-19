@@ -3,6 +3,8 @@ import type {
   CmsData,
   CmsEvent,
   CmsPost,
+  ContactRequest,
+  ContactStatus,
   PublishStatus,
   SiteContent,
   TicketMode,
@@ -24,6 +26,7 @@ const ID_PATTERN = /^[A-Za-z0-9_-]{1,36}$/;
 const TICKET_MODES: TicketMode[] = ["", "abendkasse", "telefon", "vorverkauf", "online"];
 const PUBLISH_STATUS: PublishStatus[] = ["draft", "published"];
 const TICKET_STATUS: TicketStatus[] = ["new", "confirmed", "cancelled", "done"];
+const CONTACT_STATUS: ContactStatus[] = ["new", "done"];
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -121,6 +124,14 @@ const parseTicket = (value: unknown): TicketRequest | null => {
   };
 };
 
+/** Auch von Kontaktanfragen zählt beim Speichern nur id und Status. */
+const parseContact = (value: unknown): ContactRequest | null => {
+  if (!isRecord(value) || typeof value.id !== "string" || !ID_PATTERN.test(value.id)) return null;
+  if (!CONTACT_STATUS.includes(value.status as ContactStatus)) return null;
+
+  return { id: value.id, topic: "", name: "", email: "", phone: "", message: "", status: value.status as ContactStatus, createdAt: "" };
+};
+
 const parseList = <T>(value: unknown, parse: (item: unknown) => T | null): T[] | null => {
   if (!Array.isArray(value) || value.length > MAX_ITEMS) return null;
 
@@ -140,12 +151,13 @@ export const parseCmsData = (input: unknown): CmsData | null => {
   const events = parseList(input.events, parseEvent);
   const posts = parseList(input.posts, parsePost);
   const tickets = parseList(input.tickets ?? [], parseTicket);
+  const contacts = parseList(input.contacts ?? [], parseContact);
 
-  if (!events || !posts || !tickets) return null;
+  if (!events || !posts || !tickets || !contacts) return null;
 
   // Doppelte IDs oder Slugs würden beim Speichern an der Datenbank scheitern.
   if (new Set(events.map((item) => item.id)).size !== events.length) return null;
   if (new Set(posts.map((item) => item.id)).size !== posts.length) return null;
 
-  return { site: parseSite(input.site), events, posts, tickets, updatedAt: "" };
+  return { site: parseSite(input.site), events, posts, tickets, contacts, updatedAt: "" };
 };
