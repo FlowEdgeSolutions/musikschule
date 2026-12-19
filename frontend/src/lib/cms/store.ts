@@ -3,25 +3,27 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { asc, eq, notInArray } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
-import { events, mediaAssets, posts, siteContent, ticketRequests } from "@/lib/db/schema";
+import { contactRequests, events, mediaAssets, posts, siteContent, ticketRequests } from "@/lib/db/schema";
 import { defaultCmsData } from "./default-data";
 import { MEDIA_URL_PREFIX, UPLOAD_DIR } from "./uploads";
-import type { CmsData, CmsEvent, CmsPost, TicketRequest } from "./types";
+import type { CmsData, CmsEvent, CmsPost, ContactRequest, TicketRequest } from "./types";
 
 const cloneDefaultData = (): CmsData =>
   JSON.parse(JSON.stringify(defaultCmsData)) as CmsData;
 
 export const getCmsData = async (): Promise<CmsData> => {
-  const [siteRows, eventRows, postRows, ticketRows] = await Promise.all([
+  const [siteRows, eventRows, postRows, ticketRows, contactRows] = await Promise.all([
     getDb().select().from(siteContent).where(eq(siteContent.id, 1)).limit(1),
     getDb().select().from(events).orderBy(asc(events.sortOrder)),
     getDb().select().from(posts).orderBy(asc(posts.sortOrder)),
     getDb().select().from(ticketRequests).orderBy(asc(ticketRequests.createdAt)),
+    getDb().select().from(contactRequests).orderBy(asc(contactRequests.createdAt)),
   ]);
 
   return {
     ...combineWithDefaults(siteRows[0], eventRows, postRows),
     tickets: ticketRows.map(toTicketRequest).reverse(),
+    contacts: contactRows.map(toContactRequest).reverse(),
   };
 };
 
@@ -36,7 +38,7 @@ const combineWithDefaults = (
   site: typeof siteContent.$inferSelect | undefined,
   eventRows: (typeof events.$inferSelect)[],
   postRows: (typeof posts.$inferSelect)[],
-): Omit<CmsData, "tickets"> => {
+): Omit<CmsData, "tickets" | "contacts"> => {
   const fallback = cloneDefaultData();
   const databaseIsEmpty = !site && eventRows.length === 0 && postRows.length === 0;
 
@@ -83,6 +85,7 @@ export const getPublicCmsData = async (): Promise<CmsData> => {
     events: data.events.filter((item) => item.status === "published"),
     posts: data.posts.filter((item) => item.status === "published"),
     tickets: [],
+    contacts: [],
   };
 };
 
@@ -90,7 +93,7 @@ export const getPublicCmsData = async (): Promise<CmsData> => {
  * Das Admin-UI schickt den kompletten Datensatz zurück. Events und Posts werden
  * deshalb abgeglichen (fehlende löschen, vorhandene upserten).
  *
- * Tickets werden bewusst NUR im Status aktualisiert und nie gelöscht: zwischen
+ * Tickets und Kontaktanfragen werden bewusst NUR im Status aktualisiert und nie gelöscht: zwischen
  * dem Laden des Dashboards und dem Speichern können neue Anfragen eingehen,
  * die sonst verloren gingen.
  */
@@ -148,6 +151,13 @@ export const saveCmsData = async (data: CmsData): Promise<CmsData> => {
         .set({ status: ticket.status, updatedAt: now })
         .where(eq(ticketRequests.id, ticket.id));
     }
+
+    for (const request of Array.isArray(data.contacts) ? data.contacts : []) {
+      await tx
+        .update(contactRequests)
+        .set({ status: request.status, updatedAt: now })
+        .where(eq(contactRequests.id, request.id));
+    }
   });
 
   return getCmsData();
@@ -169,6 +179,13 @@ export const createTicketRequest = async (
   await getDb().insert(ticketRequests).values(row);
 
   return { ...row, createdAt: new Date().toISOString() };
+};
+
+/** Legt eine Anfrage aus dem Kontaktformular an (einzelnes INSERT, wie bei Tickets). */
+export const createContactRequest = async (
+  input: Omit<ContactRequest, "id" | "status" | "createdAt">,
+): Promise<void> => {
+  await getDb().insert(contactRequests).values({ id: crypto.randomUUID(), ...input, status: "new" });
 };
 
 export const findBookableEvent = async (eventId: string) => {
@@ -217,6 +234,7 @@ export const uploadCmsFile = async (
 type EventRow = typeof events.$inferSelect;
 type PostRow = typeof posts.$inferSelect;
 type TicketRow = typeof ticketRequests.$inferSelect;
+type ContactRow = typeof contactRequests.$inferSelect;
 
 const toCmsEvent = (row: EventRow): CmsEvent => ({
   id: row.id,
@@ -286,5 +304,16 @@ const toTicketRequest = (row: TicketRow): TicketRequest => ({
   quantity: row.quantity,
   note: row.note,
   status: row.status as TicketRequest["status"],
+  createdAt: row.createdAt.toISOString(),
+});
+
+const toContactRequest = (row: ContactRow): ContactRequest => ({
+  id: row.id,
+  topic: row.topic,
+  name: row.name,
+  email: row.email,
+  phone: row.phone,
+  message: row.message,
+  status: row.status as ContactRequest["status"],
   createdAt: row.createdAt.toISOString(),
 });

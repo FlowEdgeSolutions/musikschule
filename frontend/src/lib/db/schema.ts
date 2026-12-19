@@ -99,6 +99,22 @@ export const ticketRequests = pgTable(
   ],
 );
 
+/** Anfragen aus dem Kontaktformular (Studium, Raummiete, Allgemeines). */
+export const contactRequests = pgTable(
+  "contact_requests",
+  {
+    id: varchar("id", { length: 36 }).primaryKey(),
+    topic: varchar("topic", { length: 255 }).notNull().default(""),
+    name: varchar("name", { length: 255 }).notNull(),
+    email: varchar("email", { length: 255 }).notNull(),
+    phone: varchar("phone", { length: 100 }).notNull().default(""),
+    message: text("message").notNull().default(""),
+    status: varchar("status", { length: 20 }).notNull().default("new"),
+    ...timestamps,
+  },
+  (table) => [index("contact_requests_status_idx").on(table.status)],
+);
+
 export const mediaAssets = pgTable("media_assets", {
   id: varchar("id", { length: 36 }).primaryKey(),
   filename: varchar("filename", { length: 255 }).notNull(),

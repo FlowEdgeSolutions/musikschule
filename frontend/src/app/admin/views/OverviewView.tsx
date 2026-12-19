@@ -19,7 +19,7 @@ type Props = {
   update: UpdateData;
   navigate: Navigate;
   route: Route;
-  counts: { upcoming: number; newTickets: number };
+  counts: { upcoming: number; newTickets: number; newContacts: number };
 };
 
 export function OverviewView({ data, update, navigate, counts }: Props) {
@@ -41,6 +41,7 @@ export function OverviewView({ data, update, navigate, counts }: Props) {
   const stats = [
     { label: "Kommende Termine", value: counts.upcoming, hint: "auf der Website sichtbar", onClick: () => navigate({ section: "veranstaltungen" }) },
     { label: "Neue Reservierungen", value: counts.newTickets, hint: "noch nicht bearbeitet", onClick: () => navigate({ section: "reservierungen" }), highlight: counts.newTickets > 0 },
+    { label: "Neue Anfragen", value: counts.newContacts, hint: "aus dem Kontaktformular", onClick: () => navigate({ section: "anfragen" }), highlight: counts.newContacts > 0 },
     { label: "Nicht sichtbar", value: drafts, hint: "versteckte Termine und Beiträge", onClick: () => navigate({ section: "veranstaltungen" }) },
   ];
 
@@ -59,7 +60,7 @@ export function OverviewView({ data, update, navigate, counts }: Props) {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
           <button
             key={stat.label}

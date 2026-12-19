@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { contact } from "@/components/schnittke/contact";
+import { ContactButton } from "@/components/schnittke/ContactButton";
 import { Footer } from "@/components/schnittke/Footer";
 import { Header } from "@/components/schnittke/Header";
 import { Accent, ClosingCta, Figure, H2, Kicker, PageHero, sectionStyle } from "@/components/schnittke/page-parts";
@@ -294,9 +295,9 @@ export default function HausPage() {
         }
         text="Saal, Foyer und Seminarräume stehen für Konzerte, Seminare, Empfänge und Feiern zur Verfügung. Mit Ihrer Miete unterstützen Sie die Arbeit der Akademie. Preise nach Vereinbarung."
       >
-        <a className="btn btn--primary" href={`mailto:${contact.email}?subject=${encodeURIComponent("Mietanfrage")}`}>
+        <ContactButton className="btn btn--primary" topic="Mietanfrage" title="Räume mieten">
           Mietanfrage senden
-        </a>
+        </ContactButton>
         <Link className="btn btn--outline" href="/#raeume">
           Räume im Überblick
         </Link>

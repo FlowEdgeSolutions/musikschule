@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import type { PropsWithChildren } from "react";
 import { contact } from "@/components/schnittke/contact";
+import { ContactButton } from "@/components/schnittke/ContactButton";
 import { Footer } from "@/components/schnittke/Footer";
 import { Header } from "@/components/schnittke/Header";
 import { SiteStyles } from "@/components/schnittke/SiteStyles";
@@ -273,9 +274,9 @@ export default function AkademiePage() {
             Wir beraten Sie gern persönlich zu Studium, Aufnahme und Meisterkursen.
           </p>
           <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
-            <a className="btn btn--primary" href={`mailto:${contact.email}?subject=${encodeURIComponent("Anfrage zum Studium")}`}>
-              E-Mail schreiben
-            </a>
+            <ContactButton className="btn btn--primary" topic="Studium" title="Anfrage zum Studium">
+              Anfrage senden
+            </ContactButton>
             <a className="btn btn--outline" href={contact.phoneHref}>
               {contact.phone}
             </a>

@@ -6,12 +6,13 @@ import type { CmsData } from "@/lib/cms/types";
 import { isUpcoming } from "@/lib/dates";
 import { prepareForSave } from "./model";
 import { Button, cx } from "./ui";
+import { ContactsView } from "./views/ContactsView";
 import { EventsView } from "./views/EventsView";
 import { OverviewView } from "./views/OverviewView";
 import { PostsView } from "./views/PostsView";
 import { TicketsView } from "./views/TicketsView";
 
-export type Section = "uebersicht" | "veranstaltungen" | "reservierungen" | "beitraege";
+export type Section = "uebersicht" | "veranstaltungen" | "reservierungen" | "anfragen" | "beitraege";
 export type Route = { section: Section; id?: string };
 export type Navigate = (route: Route) => void;
 export type UpdateData = (updater: (current: CmsData) => CmsData) => void;
@@ -20,6 +21,7 @@ const SECTIONS: { key: Section; label: string; icon: string }[] = [
   { key: "uebersicht", label: "Übersicht", icon: "M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10" },
   { key: "veranstaltungen", label: "Veranstaltungen", icon: "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z" },
   { key: "reservierungen", label: "Reservierungen", icon: "M4 4h16v16H4zM4 9h16M9 4v16" },
+  { key: "anfragen", label: "Anfragen", icon: "M4 6h16v12H4zM4 7l8 6 8-6" },
   { key: "beitraege", label: "Beiträge", icon: "M4 5h16M4 10h16M4 15h10M4 20h7" },
 ];
 
@@ -50,19 +52,26 @@ export function AdminApp({ initialData, logoutAction }: { initialData: CmsData; 
     window.scrollTo({ top: 0 });
   }, []);
 
-  // Neue Reservierungen kommen jederzeit über die Website herein. Beim Öffnen der Liste
-  // nur fehlende Anfragen nachladen — laufende Änderungen bleiben unberührt.
+  // Neue Reservierungen und Kontaktanfragen kommen jederzeit über die Website herein. Beim Öffnen
+  // der Liste nur fehlende Anfragen nachladen — laufende Änderungen bleiben unberührt.
   useEffect(() => {
-    if (route.section !== "reservierungen" && route.section !== "uebersicht") return;
+    if (route.section !== "reservierungen" && route.section !== "anfragen" && route.section !== "uebersicht") return;
     let cancelled = false;
     fetch("/api/admin/cms")
       .then((response) => (response.ok ? (response.json() as Promise<CmsData>) : null))
       .then((fresh) => {
         if (!fresh || cancelled) return;
         const addNew = (current: CmsData) => {
-          const known = new Set(current.tickets.map((t) => t.id));
-          const incoming = fresh.tickets.filter((t) => !known.has(t.id));
-          return incoming.length ? { ...current, tickets: [...incoming, ...current.tickets] } : current;
+          const knownTickets = new Set(current.tickets.map((t) => t.id));
+          const newTickets = fresh.tickets.filter((t) => !knownTickets.has(t.id));
+          const knownContacts = new Set(current.contacts.map((c) => c.id));
+          const newContacts = fresh.contacts.filter((c) => !knownContacts.has(c.id));
+          if (!newTickets.length && !newContacts.length) return current;
+          return {
+            ...current,
+            tickets: [...newTickets, ...current.tickets],
+            contacts: [...newContacts, ...current.contacts],
+          };
         };
         setData(addNew);
         setSaved(addNew);
@@ -119,6 +128,7 @@ export function AdminApp({ initialData, logoutAction }: { initialData: CmsData; 
   const counts = {
     upcoming: data.events.filter((e) => e.status === "published" && isUpcoming(e.date)).length,
     newTickets: data.tickets.filter((t) => t.status === "new").length,
+    newContacts: data.contacts.filter((c) => c.status === "new").length,
   };
 
   const viewProps = { data, update, navigate, route };
@@ -147,7 +157,7 @@ export function AdminApp({ initialData, logoutAction }: { initialData: CmsData; 
         <nav className="flex-1 space-y-1 px-3" aria-label="Bereiche">
           {SECTIONS.map((section) => {
             const active = route.section === section.key;
-            const count = section.key === "reservierungen" ? counts.newTickets : 0;
+            const count = section.key === "reservierungen" ? counts.newTickets : section.key === "anfragen" ? counts.newContacts : 0;
             return (
               <button
                 key={section.key}
@@ -187,6 +197,7 @@ export function AdminApp({ initialData, logoutAction }: { initialData: CmsData; 
           {route.section === "uebersicht" ? <OverviewView {...viewProps} counts={counts} /> : null}
           {route.section === "veranstaltungen" ? <EventsView {...viewProps} /> : null}
           {route.section === "reservierungen" ? <TicketsView {...viewProps} /> : null}
+          {route.section === "anfragen" ? <ContactsView {...viewProps} /> : null}
           {route.section === "beitraege" ? <PostsView {...viewProps} /> : null}
         </div>
       </main>
