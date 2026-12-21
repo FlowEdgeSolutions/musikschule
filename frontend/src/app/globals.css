@@ -147,6 +147,31 @@ body {
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
 }
 
+.news-grid--home {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.news-grid--home .news-card__body {
+  padding: 22px 20px;
+}
+
+.news-grid--home .news-card__body h3 {
+  font-size: 22px;
+  hyphens: auto;
+}
+
+@media (max-width: 1100px) {
+  .news-grid--home {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .news-grid--home {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .news-card {
   border: 1px solid rgba(0, 0, 0, 0.12);
   display: grid;
@@ -166,8 +191,11 @@ body {
   width: 100%;
 }
 
+/* Texte oben bündig, „Weiterlesen“ unten bündig, auch bei unterschiedlich langen Karten. */
 .news-card__body {
-  display: grid;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   gap: 12px;
   padding: 24px;
 }
@@ -783,6 +811,15 @@ body {
   grid-template-columns: repeat(2, 1fr);
 }
 
+/* Das neueste Video groß über beide Spalten */
+.video-grid > :first-child {
+  grid-column: 1 / -1;
+}
+
+.video-grid > :first-child .video-title {
+  font-size: clamp(24px, 2.6vw, 32px);
+}
+
 .video-frame {
   aspect-ratio: 16 / 9;
   background: #0a0a0a;
@@ -886,12 +923,15 @@ body {
 
 .news-card a.news-card__link {
   color: inherit;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   height: 100%;
   text-decoration: none;
 }
 
 .news-card__more {
+  margin-top: auto;
+  padding-top: 4px;
   color: #d00000 !important;
   font-size: 12px !important;
   font-weight: 600;

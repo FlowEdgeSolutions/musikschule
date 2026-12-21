@@ -1,11 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CmsPost } from "@/lib/cms/types";
-import { formatGermanDate } from "@/lib/dates";
+import { formatGermanDate, parseCmsDate } from "@/lib/dates";
 import { fonts, tokens } from "./theme";
 
 export const NewsSection = ({ posts }: { posts: CmsPost[] }) => {
-  const publishedPosts = posts.filter((post) => post.status === "published");
+  // Die vier neuesten: eine volle Reihe auf großen Bildschirmen, 2 × 2 auf Tablets.
+  const publishedPosts = posts
+    .filter((post) => post.status === "published")
+    .sort((a, b) => (parseCmsDate(b.publishedAt) ?? "").localeCompare(parseCmsDate(a.publishedAt) ?? ""))
+    .slice(0, 4);
 
   if (publishedPosts.length === 0) return null;
 
@@ -45,13 +49,13 @@ export const NewsSection = ({ posts }: { posts: CmsPost[] }) => {
           </h2>
         </div>
 
-        <div className="news-grid">
+        <div className="news-grid news-grid--home">
           {publishedPosts.map((post) => (
             <article className="news-card" key={post.id}>
               <Link href={`/aktuelles/${post.slug}`} className="news-card__link">
                 {post.imageUrl ? (
                   <div className="news-card__image">
-                    <Image src={post.imageUrl} alt={post.imageAlt || post.title} fill sizes="(max-width: 768px) 100vw, 33vw" />
+                    <Image src={post.imageUrl} alt={post.imageAlt || post.title} fill sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 25vw" />
                   </div>
                 ) : null}
                 <div className="news-card__body">

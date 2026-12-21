@@ -13,8 +13,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/mediathek" },
 };
 
-// Videos aus der bisherigen Mediathek; alle vom YouTube-Kanal der Akademie.
+// Alle vom YouTube-Kanal der Akademie; das erste erscheint groß über die ganze Breite.
 const videos = [
+  { id: "UNAhJ6s_Jco", title: "Alfred Schnittke Akademie International" },
   { id: "H2Y-FnYfg3M", title: "Stadtklang II „HÖReinBLICK“ – Showreel" },
   { id: "68ezDHUFcjE", title: "Alfred Schnittke: Klaviertrio – Teil 2" },
   { id: "_VvOqS9qZcY", title: "Meisterkurs mit Elena Prokina (2010)" },

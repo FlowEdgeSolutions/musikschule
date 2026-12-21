@@ -32,9 +32,8 @@ export const AboutStrip = ({ site }: { site: SiteContent }) => (
             boxShadow: "0 24px 60px rgba(0,0,0,0.14)",
           }}
         >
-          {/* Das Foto liegt nur in 445 × 290 px vor — daher nicht breiter als nötig anzeigen. */}
           <Image
-            src="/Images/WebsiteBilder/Pescia6_copyright_UweNeumann.jpg"
+            src="/Images/WebsiteBilder/cedric-pescia-fluegel.webp"
             alt="Cédric Pescia, Dozent für Klavier, am Flügel"
             fill
             sizes="(max-width: 900px) 100vw, 560px"
