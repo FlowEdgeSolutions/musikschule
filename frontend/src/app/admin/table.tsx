@@ -15,6 +15,8 @@ export type Column<T> = {
   /** Wert zum Sortieren; ohne ihn ist die Spalte nicht sortierbar. */
   sortValue?: (row: T) => string | number;
   className?: string;
+  /** Leere Felder lässt die Handy-Ansicht weg. */
+  isEmpty?: (row: T) => boolean;
 };
 
 export type SortState = { key: string; direction: "asc" | "desc" };
@@ -55,7 +57,25 @@ export function DataTable<T>({ rows, columns, rowKey, sort, onSortChange, onRowC
 
   return (
     <div className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
-      <div className="overflow-x-auto">
+      {/* Handy: jede Zeile als Karte, denn eine breite Tabelle wäre rechts abgeschnitten. */}
+      <ul className="divide-y divide-stone-200 md:hidden">
+        {visible.map((row) => (
+          <li
+            key={rowKey(row)}
+            onClick={onRowClick ? () => onRowClick(row) : undefined}
+            className={cx("space-y-3 px-4 py-4", onRowClick && "cursor-pointer active:bg-stone-50")}
+          >
+            {columns.filter((column) => !column.isEmpty?.(row)).map((column) => (
+              <div key={column.key} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 text-base">
+                <span className="pt-0.5 text-sm text-stone-500">{column.header}</span>
+                <div className="min-w-0 [overflow-wrap:anywhere]">{column.cell(row)}</div>
+              </div>
+            ))}
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden overflow-x-auto md:block">
         <table className="w-full border-collapse text-left text-base">
           <thead className="border-b border-stone-200 bg-stone-50">
             <tr>
@@ -66,7 +86,7 @@ export function DataTable<T>({ rows, columns, rowKey, sort, onSortChange, onRowC
                     key={column.key}
                     scope="col"
                     aria-sort={active ? (sort.direction === "asc" ? "ascending" : "descending") : undefined}
-                    className={cx("px-5 py-3.5 text-sm font-semibold text-stone-700 whitespace-nowrap", column.className)}
+                    className={cx("px-4 py-3.5 text-sm font-semibold text-stone-700 whitespace-nowrap", column.className)}
                   >
                     {column.sortValue ? (
                       <button
@@ -95,7 +115,7 @@ export function DataTable<T>({ rows, columns, rowKey, sort, onSortChange, onRowC
                 className={cx("align-top transition", onRowClick && "cursor-pointer hover:bg-stone-50")}
               >
                 {columns.map((column) => (
-                  <td key={column.key} className={cx("px-5 py-4", column.className)}>
+                  <td key={column.key} className={cx("px-4 py-4", column.className)}>
                     {column.cell(row)}
                   </td>
                 ))}
@@ -105,7 +125,7 @@ export function DataTable<T>({ rows, columns, rowKey, sort, onSortChange, onRowC
         </table>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 bg-stone-50 px-5 py-3 text-base text-stone-600">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 bg-stone-50 px-4 py-3 text-base sm:px-5 text-stone-600">
         <span>
           {sorted.length === 0
             ? "Keine Einträge"
@@ -152,13 +172,13 @@ export const FilterSelect = ({
   onChange: (value: string) => void;
   options: { value: string; label: string }[];
 }) => (
-  <label className="flex flex-col gap-1">
+  <label className="flex w-full flex-col gap-1 sm:w-auto">
     <span className="text-sm font-medium text-stone-700">{label}</span>
     <select
       value={value}
       onChange={(event) => onChange(event.target.value)}
       className={cx(
-        "min-w-44 rounded-lg border bg-white px-3 py-2.5 text-base text-stone-900 focus:border-[#d00000] focus:outline-none focus:ring-2 focus:ring-[#d00000]/15",
+        "w-full min-w-44 rounded-lg border bg-white px-3 py-2.5 text-base text-stone-900 focus:border-[#d00000] focus:outline-none focus:ring-2 focus:ring-[#d00000]/15",
         value ? "border-[#d00000]/60" : "border-stone-400",
       )}
     >

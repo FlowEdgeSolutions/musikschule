@@ -1,0 +1,23 @@
+.event-image {
+  align-items: center;
+  background: #ececea;
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  overflow: hidden;
+  padding: 7%;
+  position: absolute;
+}
+
+/* Schatten direkt am Bild, deshalb natürliche Größe statt object-fit. */
+.event-image__main {
+  box-shadow: 0 14px 28px -10px rgba(0, 0, 0, 0.45);
+  height: auto;
+  max-height: 100%;
+  max-width: 100%;
+  width: auto;
+}
+
+.event-image__photo {
+  object-fit: cover;
+}

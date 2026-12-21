@@ -29,12 +29,12 @@ const shortcuts = [
   {
     title: "Räume mieten",
     text: "Konzertsaal, Foyer und Seminarräume",
-    href: "/#raeume",
+    href: "/raeume",
   },
   {
     title: "Veranstaltungen",
     text: "Konzerte, Meisterkurse und Karten",
-    href: "/#veranstaltungen",
+    href: "/veranstaltungen",
   },
   {
     title: "Fördern",

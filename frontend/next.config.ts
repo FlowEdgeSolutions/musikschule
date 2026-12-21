@@ -57,6 +57,8 @@ const nextConfig: NextConfig = {
         source: "/admin/:path*",
         headers: [
           { key: "Cache-Control", value: "no-store" },
+          // Der Einlass-Scanner braucht die Kamera; überall sonst bleibt sie gesperrt.
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=()" },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },

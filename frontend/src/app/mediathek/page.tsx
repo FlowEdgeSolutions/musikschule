@@ -53,7 +53,7 @@ export default function MediathekPage() {
         }
         text="Am schönsten klingt Musik im Konzert. Alle kommenden Termine finden Sie im Veranstaltungskalender."
       >
-        <Link className="btn btn--primary" href="/#veranstaltungen">
+        <Link className="btn btn--primary" href="/veranstaltungen">
           Veranstaltungen
         </Link>
       </ClosingCta>

@@ -1,28 +1,34 @@
 import crypto from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { asc, eq, notInArray } from "drizzle-orm";
+import { and, asc, count, eq, inArray, ne, notInArray, sum } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
-import { contactRequests, events, mediaAssets, posts, siteContent, ticketRequests } from "@/lib/db/schema";
+import { contactRequests, events, mediaAssets, posts, siteContent, ticketRequests, tickets } from "@/lib/db/schema";
 import { defaultCmsData } from "./default-data";
 import { MEDIA_URL_PREFIX, UPLOAD_DIR } from "./uploads";
-import type { CmsData, CmsEvent, CmsPost, ContactRequest, TicketRequest } from "./types";
+import type { CmsData, CmsEvent, CmsPost, ContactRequest, TicketMode, TicketRequest } from "./types";
 
 const cloneDefaultData = (): CmsData =>
   JSON.parse(JSON.stringify(defaultCmsData)) as CmsData;
 
 export const getCmsData = async (): Promise<CmsData> => {
-  const [siteRows, eventRows, postRows, ticketRows, contactRows] = await Promise.all([
+  const [siteRows, eventRows, postRows, ticketRows, contactRows, checkedInRows] = await Promise.all([
     getDb().select().from(siteContent).where(eq(siteContent.id, 1)).limit(1),
     getDb().select().from(events).orderBy(asc(events.sortOrder)),
     getDb().select().from(posts).orderBy(asc(posts.sortOrder)),
     getDb().select().from(ticketRequests).orderBy(asc(ticketRequests.createdAt)),
     getDb().select().from(contactRequests).orderBy(asc(contactRequests.createdAt)),
+    // count(Spalte) zählt nur Zeilen, in denen sie gesetzt ist.
+    getDb()
+      .select({ requestId: tickets.requestId, checkedIn: count(tickets.checkedInAt) })
+      .from(tickets)
+      .groupBy(tickets.requestId),
   ]);
+  const checkedIn = new Map(checkedInRows.map((row) => [row.requestId, row.checkedIn]));
 
   return {
     ...combineWithDefaults(siteRows[0], eventRows, postRows),
-    tickets: ticketRows.map(toTicketRequest).reverse(),
+    tickets: ticketRows.map((row) => toTicketRequest(row, checkedIn.get(row.id) ?? 0)).reverse(),
     contacts: contactRows.map(toContactRequest).reverse(),
   };
 };
@@ -79,14 +85,30 @@ export const getPublicCmsData = async (): Promise<CmsData> => {
   ]);
 
   const data = combineWithDefaults(siteRows[0], eventRows, postRows);
+  const published = data.events.filter((item) => item.status === "published");
+  const reserved = await reservedSeats(published.filter((item) => item.capacity > 0).map((item) => item.id));
 
   return {
     ...data,
-    events: data.events.filter((item) => item.status === "published"),
+    events: published.map((item) => ({
+      ...item,
+      seatsLeft: item.capacity > 0 ? Math.max(0, item.capacity - (reserved.get(item.id) ?? 0)) : null,
+    })),
     posts: data.posts.filter((item) => item.status === "published"),
     tickets: [],
     contacts: [],
   };
+};
+
+/** Belegte Plätze je Veranstaltung (alles außer Abgesagtem). */
+const reservedSeats = async (eventIds: string[]) => {
+  if (eventIds.length === 0) return new Map<string, number>();
+  const rows = await getDb()
+    .select({ eventId: ticketRequests.eventId, seats: sum(ticketRequests.quantity).mapWith(Number) })
+    .from(ticketRequests)
+    .where(and(inArray(ticketRequests.eventId, eventIds), ne(ticketRequests.status, "cancelled")))
+    .groupBy(ticketRequests.eventId);
+  return new Map(rows.map((row) => [row.eventId, row.seats]));
 };
 
 /**
@@ -163,38 +185,11 @@ export const saveCmsData = async (data: CmsData): Promise<CmsData> => {
   return getCmsData();
 };
 
-/**
- * Legt eine Ticketanfrage als einzelnes INSERT an — kein Lesen-Ändern-Schreiben
- * des gesamten Datensatzes, damit parallele Admin-Speicherungen nichts überschreiben.
- */
-export const createTicketRequest = async (
-  input: Omit<TicketRequest, "id" | "status" | "createdAt">,
-): Promise<TicketRequest> => {
-  const row = {
-    id: crypto.randomUUID(),
-    ...input,
-    status: "new" as const,
-  };
-
-  await getDb().insert(ticketRequests).values(row);
-
-  return { ...row, createdAt: new Date().toISOString() };
-};
-
 /** Legt eine Anfrage aus dem Kontaktformular an (einzelnes INSERT, wie bei Tickets). */
 export const createContactRequest = async (
   input: Omit<ContactRequest, "id" | "status" | "createdAt">,
 ): Promise<void> => {
   await getDb().insert(contactRequests).values({ id: crypto.randomUUID(), ...input, status: "new" });
-};
-
-export const findBookableEvent = async (eventId: string) => {
-  const rows = await getDb().select().from(events).where(eq(events.id, eventId)).limit(1);
-  const event = rows[0];
-
-  if (!event || event.status !== "published" || !event.ticketEnabled) return null;
-
-  return event;
 };
 
 /**
@@ -244,12 +239,17 @@ const toCmsEvent = (row: EventRow): CmsEvent => ({
   time: row.time,
   location: row.location,
   description: row.description,
+  body: row.body,
+  images: row.images,
   seatsLabel: row.seatsLabel,
   color: row.color,
   status: row.status as CmsEvent["status"],
   // Ältere Termine haben nur das Reservierungs-Häkchen, noch keinen Modus.
-  ticketMode: (row.ticketMode || (row.ticketEnabled ? "online" : "")) as CmsEvent["ticketMode"],
+  ticketModes: (row.ticketModes || (row.ticketEnabled ? "online" : "")).split(",").filter(Boolean) as TicketMode[],
+  ticketPhone: row.ticketPhone,
   ticketLink: row.ticketLink,
+  capacity: row.capacity,
+  autoTickets: row.autoTickets,
 });
 
 const fromCmsEvent = (event: CmsEvent) => ({
@@ -260,12 +260,17 @@ const fromCmsEvent = (event: CmsEvent) => ({
   time: event.time ?? "",
   location: event.location ?? "",
   description: event.description ?? "",
+  body: event.body,
+  images: event.images,
   seatsLabel: event.seatsLabel ?? "",
   color: event.color ?? "#2d2d2d",
   status: event.status ?? "draft",
-  ticketMode: event.ticketMode ?? "",
-  ticketLink: event.ticketLink ?? "",
-  ticketEnabled: event.ticketMode === "online",
+  ticketModes: event.ticketModes.join(","),
+  ticketPhone: event.ticketPhone,
+  ticketLink: event.ticketLink,
+  ticketEnabled: event.ticketModes.includes("online"),
+  capacity: event.capacity,
+  autoTickets: event.autoTickets,
 });
 
 const toCmsPost = (row: PostRow): CmsPost => ({
@@ -294,17 +299,22 @@ const fromCmsPost = (post: CmsPost) => ({
   status: post.status ?? "draft",
 });
 
-const toTicketRequest = (row: TicketRow): TicketRequest => ({
+const toTicketRequest = (row: TicketRow, checkedIn: number): TicketRequest => ({
   id: row.id,
   eventId: row.eventId,
   eventTitle: row.eventTitle,
   name: row.name,
+  firstName: row.firstName,
+  lastName: row.lastName,
   email: row.email,
   phone: row.phone,
   quantity: row.quantity,
   note: row.note,
   status: row.status as TicketRequest["status"],
   createdAt: row.createdAt.toISOString(),
+  sentAt: row.ticketsSentAt?.toISOString() ?? null,
+  mailError: row.mailError,
+  checkedIn,
 });
 
 const toContactRequest = (row: ContactRow): ContactRequest => ({

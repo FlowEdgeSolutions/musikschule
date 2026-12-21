@@ -1,33 +1,18 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useMemo } from "react";
 import { motion } from "motion/react";
 import type { CmsEvent } from "@/lib/cms/types";
 import { ArrowRight } from "./icons";
-import { ActionButton, Section, StaggerContainer, StaggerItem } from "./motion-wrappers";
+import { Section, StaggerContainer, StaggerItem } from "./motion-wrappers";
 import { parseCmsDate } from "@/lib/dates";
 import { splitPrice } from "@/lib/price";
+import { eventPath } from "@/lib/events";
 import { contact } from "./contact";
+import { EventImage } from "./EventImage";
+import { EventTickets } from "./EventTickets";
 import { fonts, tokens } from "./theme";
-
-type TicketForm = {
-  name: string;
-  email: string;
-  phone: string;
-  quantity: string;
-  note: string;
-  /** Fangfeld gegen Bots — bleibt bei echten Besuchern leer. */
-  website: string;
-};
-
-const emptyTicketForm: TicketForm = {
-  name: "",
-  email: "",
-  phone: "",
-  quantity: "1",
-  note: "",
-  website: "",
-};
 
 const MONTHS_SHORT = ["Jan", "Feb", "März", "April", "Mai", "Juni", "Juli", "Aug", "Sept", "Okt", "Nov", "Dez"];
 const WEEKDAYS = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
@@ -107,108 +92,18 @@ const PriceBox = ({ label }: { label: string }) => {
   );
 };
 
-const actionStyle = {
-  fontFamily: fonts.body,
-  fontSize: 11,
-  letterSpacing: 1.5,
-  textTransform: "uppercase" as const,
-  marginTop: 10,
-  display: "inline-flex",
-  alignItems: "center",
-  gap: 6,
-  justifyContent: "flex-end",
-  border: "none",
-  background: "transparent",
-  padding: 0,
-  textDecoration: "none",
-};
-
-/** Nur http(s)-Links zulassen; "www.…" bekommt ein https:// vorangestellt. */
-const safeUrl = (value: string) => {
-  const url = value.trim();
-  if (!url) return "";
-  return /^https?:\/\//i.test(url) ? url : `https://${url.replace(/^[a-z]+:\/*/i, "")}`;
-};
-
-/** Hinweis bzw. Knopf unter dem Preis, je nach gewählter Kartenart. */
-const TicketAction = ({ event, onReserve }: { event: CmsEvent; onReserve: () => void }) => {
-  switch (event.ticketMode) {
-    case "online":
-      return (
-        <button type="button" className="event-reserve" onClick={onReserve} style={{ ...actionStyle, color: tokens.color.gold, cursor: "pointer" }}>
-          Online reservieren <ArrowRight size={12} color={tokens.color.gold} />
-        </button>
-      );
-    case "telefon": {
-      const phone = event.ticketLink.trim() || contact.phone;
-      return (
-        <a className="event-reserve" href={`tel:${phone.replace(/[^\d+]/g, "")}`} style={{ ...actionStyle, color: tokens.color.gold }}>
-          Reservierung: {phone}
-        </a>
-      );
-    }
-    case "vorverkauf": {
-      const url = safeUrl(event.ticketLink);
-      return url ? (
-        <a className="event-reserve" href={url} target="_blank" rel="noopener noreferrer" style={{ ...actionStyle, color: tokens.color.gold }}>
-          Karten im Vorverkauf <ArrowRight size={12} color={tokens.color.gold} />
-        </a>
-      ) : (
-        <span className="event-reserve" style={{ ...actionStyle, color: "rgba(0,0,0,0.6)" }}>
-          Karten im Vorverkauf
-        </span>
-      );
-    }
-    case "abendkasse":
-      return (
-        <span className="event-reserve" style={{ ...actionStyle, color: "rgba(0,0,0,0.6)" }}>
-          Karten an der Abendkasse
-        </span>
-      );
-    default:
-      return null;
-  }
-};
-
 export const EventsSection = ({ events }: { events: CmsEvent[] }) => {
-  const [selectedEvent, setSelectedEvent] = useState<CmsEvent | null>(null);
-  const [form, setForm] = useState(emptyTicketForm);
-  const [status, setStatus] = useState("");
   const publishedEvents = useMemo(
     () => events.filter((event) => event.status === "published"),
     [events],
   );
-
-  const submitTicket = async () => {
-    if (!selectedEvent) return;
-    setStatus("Sendet...");
-
-    const response = await fetch("/api/tickets", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        ...form,
-        eventId: selectedEvent.id,
-        quantity: Number(form.quantity),
-      }),
-    });
-
-    const payload = await response.json();
-    if (!response.ok) {
-      setStatus(payload.error ?? "Die Anfrage konnte nicht gesendet werden.");
-      return;
-    }
-
-    setStatus("Anfrage gesendet. Wir melden uns per E-Mail.");
-    setForm(emptyTicketForm);
-  };
 
   return (
     <section
       id="veranstaltungen"
       style={{
         background: `linear-gradient(180deg, ${tokens.color.warmWhite} 0%, ${tokens.color.parchment} 55%, ${tokens.color.warmWhite} 100%)`,
-        padding: "100px 8%",
+        padding: "var(--section-y, 100px) 8%",
         position: "relative",
         overflow: "hidden",
       }}
@@ -276,27 +171,9 @@ export const EventsSection = ({ events }: { events: CmsEvent[] }) => {
             </h2>
           </div>
 
-          <ActionButton
-            onClick={() => {
-              document.getElementById("aktuelles")?.scrollIntoView({ behavior: "smooth" });
-            }}
-            style={{
-              padding: "12px 28px",
-              background: "transparent",
-              border: `1px solid rgba(0,0,0,0.16)`,
-              color: tokens.color.ink,
-              fontFamily: fonts.body,
-              fontSize: 12,
-              letterSpacing: 2,
-              textTransform: "uppercase",
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-            }}
-          >
-            Aktuelles <ArrowRight size={14} color={tokens.color.gold} />
-          </ActionButton>
+          <Link href="/veranstaltungen" className="btn btn--outline-dark">
+            Alle Veranstaltungen <ArrowRight size={14} color={tokens.color.gold} />
+          </Link>
         </div>
       </Section>
 
@@ -333,41 +210,49 @@ export const EventsSection = ({ events }: { events: CmsEvent[] }) => {
             >
               <div className="event-grid">
                 <DateBox date={event.date} time={event.time} />
+                <Link href={eventPath(event)} className="event-thumb" tabIndex={-1} aria-hidden>
+                  <EventImage event={event} sizes="(max-width: 768px) 100vw, 220px" />
+                </Link>
 
-                <div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 6 }}>
-                    <span
+                <div className="event-main">
+                  <div className="event-head">
+                    <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "6px 12px", marginBottom: 6 }}>
+                      <span
+                        style={{
+                          fontFamily: fonts.body,
+                          fontSize: 10,
+                          letterSpacing: 1.5,
+                          textTransform: "uppercase",
+                          color: event.color,
+                          padding: "3px 10px",
+                          border: `1px solid ${event.color}40`,
+                          fontWeight: 500,
+                        }}
+                      >
+                        {event.category}
+                      </span>
+                      {event.location ? (
+                        <span style={{ fontFamily: fonts.body, fontSize: 12, color: "rgba(0,0,0,0.45)" }}>
+                          {event.location}
+                        </span>
+                      ) : null}
+                    </div>
+                    <div
                       style={{
-                        fontFamily: fonts.body,
-                        fontSize: 10,
-                        letterSpacing: 1.5,
-                        textTransform: "uppercase",
-                        color: event.color,
-                        padding: "3px 10px",
-                        border: `1px solid ${event.color}40`,
+                        fontFamily: fonts.display,
+                        fontSize: "clamp(18px, 2vw, 24px)",
                         fontWeight: 500,
+                        color: tokens.color.ink,
                       }}
                     >
-                      {event.category}
-                    </span>
-                    {event.location ? (
-                      <span style={{ fontFamily: fonts.body, fontSize: 12, color: "rgba(0,0,0,0.45)" }}>
-                        {event.location}
-                      </span>
-                    ) : null}
-                  </div>
-                  <div
-                    style={{
-                      fontFamily: fonts.display,
-                      fontSize: "clamp(18px, 2vw, 24px)",
-                      fontWeight: 500,
-                      color: tokens.color.ink,
-                    }}
-                  >
-                    {event.title}
+                      <Link href={eventPath(event)} className="event-title">
+                        {event.title}
+                      </Link>
+                    </div>
                   </div>
                   {event.description ? (
                     <p
+                      className="event-description"
                       style={{
                         fontFamily: fonts.accent,
                         fontSize: 15,
@@ -384,13 +269,10 @@ export const EventsSection = ({ events }: { events: CmsEvent[] }) => {
 
                 <div className="event-actions">
                   <PriceBox label={event.seatsLabel} />
-                  <TicketAction
-                    event={event}
-                    onReserve={() => {
-                      setSelectedEvent(event);
-                      setStatus("");
-                    }}
-                  />
+                  <EventTickets event={event} />
+                  <Link href={eventPath(event)} className="event-more">
+                    Mehr erfahren <ArrowRight size={14} color={tokens.color.gold} />
+                  </Link>
                 </div>
               </div>
             </motion.div>
@@ -398,72 +280,6 @@ export const EventsSection = ({ events }: { events: CmsEvent[] }) => {
         ))}
       </StaggerContainer>
 
-      {selectedEvent ? (
-        <div className="ticket-modal" role="dialog" aria-modal="true" aria-label="Reservierungsanfrage">
-          <div className="ticket-modal__panel">
-            <div>
-              <p>Reservierung</p>
-              <h3>{selectedEvent.title}</h3>
-            </div>
-            <div className="ticket-modal__grid">
-              <input
-                placeholder="Name"
-                maxLength={120}
-                value={form.name}
-                onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
-              />
-              <input
-                placeholder="E-Mail"
-                type="email"
-                maxLength={200}
-                value={form.email}
-                onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
-              />
-              <input
-                placeholder="Telefon"
-                maxLength={40}
-                value={form.phone}
-                onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))}
-              />
-              <input
-                placeholder="Anzahl"
-                type="number"
-                min={1}
-                max={20}
-                value={form.quantity}
-                onChange={(event) => setForm((current) => ({ ...current, quantity: event.target.value }))}
-              />
-            </div>
-            {/* Fangfeld: per CSS aus dem sichtbaren Bereich geschoben, für Screenreader und Tab-Taste ausgeblendet. */}
-            <input
-              name="website"
-              type="text"
-              tabIndex={-1}
-              autoComplete="off"
-              aria-hidden="true"
-              value={form.website}
-              onChange={(event) => setForm((current) => ({ ...current, website: event.target.value }))}
-              style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
-            />
-            <textarea
-              placeholder="Nachricht"
-              maxLength={2000}
-              rows={4}
-              value={form.note}
-              onChange={(event) => setForm((current) => ({ ...current, note: event.target.value }))}
-            />
-            {status ? <p className="ticket-modal__status">{status}</p> : null}
-            <div className="ticket-modal__actions">
-              <button type="button" onClick={() => setSelectedEvent(null)}>
-                Schließen
-              </button>
-              <button type="button" onClick={submitTicket}>
-                Anfrage senden
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
     </section>
   );
 };

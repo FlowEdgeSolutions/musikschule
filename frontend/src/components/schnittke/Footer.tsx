@@ -9,7 +9,7 @@ export const Footer = () => (
     id="kontakt"
     style={{
       background: tokens.color.deep,
-      padding: "80px 8% 40px",
+      padding: "var(--section-y, 80px) 8% 40px",
       borderTop: `1px solid rgba(208,0,0,0.20)`,
     }}
   >
@@ -47,7 +47,7 @@ export const Footer = () => (
       </div>
 
       <div>
-        <h4 style={{ fontFamily: fonts.body, fontSize: 11, letterSpacing: 2.5, textTransform: "uppercase", color: tokens.color.gold, marginBottom: 20 }}>
+        <h4 style={{ fontFamily: fonts.body, fontSize: 13, letterSpacing: 2, textTransform: "uppercase", color: "#ff6b6b", marginBottom: 20 }}>
           Kontakt
         </h4>
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -75,10 +75,10 @@ export const Footer = () => (
       </div>
 
       <div>
-        <h4 style={{ fontFamily: fonts.body, fontSize: 11, letterSpacing: 2.5, textTransform: "uppercase", color: tokens.color.gold, marginBottom: 20 }}>
+        <h4 style={{ fontFamily: fonts.body, fontSize: 13, letterSpacing: 2, textTransform: "uppercase", color: "#ff6b6b", marginBottom: 20 }}>
           Navigation
         </h4>
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: "14px 20px" }}>
           {[
             { label: "Die Akademie", href: "/akademie" },
             { label: "Dozenten", href: "/akademie#dozenten" },
@@ -86,9 +86,9 @@ export const Footer = () => (
             { label: "Das Haus", href: "/haus" },
             { label: "Fördern", href: "/foerdern" },
             { label: "Mediathek", href: "/mediathek" },
-            { label: "Veranstaltungen", href: "/#veranstaltungen" },
+            { label: "Veranstaltungen", href: "/veranstaltungen" },
             { label: "Aktuelles", href: "/#aktuelles" },
-            { label: "Räume mieten", href: "/#raeume" },
+            { label: "Räume mieten", href: "/raeume" },
             { label: "Kontakt", href: "/kontakt" },
             { label: "Impressum", href: "/impressum" },
             { label: "Datenschutz", href: "/datenschutz" },
@@ -111,10 +111,10 @@ export const Footer = () => (
         gap: 12,
       }}
     >
-      <span style={{ fontFamily: fonts.body, fontSize: 12, color: "rgba(255,255,255,0.35)" }}>
+      <span style={{ fontFamily: fonts.body, fontSize: 12, color: "rgba(255,255,255,0.65)" }}>
         © {new Date().getFullYear()} Alfred Schnittke Akademie International
       </span>
-      <span style={{ fontFamily: fonts.body, fontSize: 12, color: "rgba(255,255,255,0.25)" }}>
+      <span style={{ fontFamily: fonts.body, fontSize: 12, color: "rgba(255,255,255,0.65)" }}>
         Max-Brauer-Allee 24 · Hamburg-Altona
       </span>
     </div>

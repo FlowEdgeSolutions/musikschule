@@ -7,14 +7,12 @@
   position: relative;
 }
 
+/* Über die volle Breite, damit der Verlauf ausläuft und nirgends abbricht */
 .rent__glow {
-  background: radial-gradient(circle at 20% 25%, rgba(208, 0, 0, 0.18), transparent 60%);
-  height: 100%;
-  left: 0;
+  background: radial-gradient(ellipse 75% 60% at 15% 20%, rgba(208, 0, 0, 0.18), transparent);
+  inset: 0;
   pointer-events: none;
   position: absolute;
-  top: 0;
-  width: 70%;
 }
 
 /* Einleitung links, Eckdaten rechts */
@@ -99,6 +97,8 @@
   display: flex;
   flex-direction: column-reverse;
   gap: 8px;
+  /* Zahlen oben bündig, auch wenn eine Beschriftung zweizeilig ist */
+  justify-content: flex-end;
   padding: 30px 28px;
 }
 
@@ -106,6 +106,7 @@
   color: #ffffff;
   font-family: "Playfair Display", Georgia, serif;
   font-size: clamp(32px, 3.4vw, 46px);
+  font-variant-numeric: lining-nums;
   line-height: 1;
   margin: 0;
 }
@@ -150,15 +151,6 @@
   position: relative;
 }
 
-.rent-card__image img {
-  object-fit: cover;
-  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.rent-card:hover .rent-card__image img {
-  transform: scale(1.05);
-}
-
 .rent-card__badge {
   background: #d00000;
   color: #ffffff;
@@ -171,6 +163,7 @@
   position: absolute;
   text-transform: uppercase;
   top: 18px;
+  z-index: 1;
 }
 
 .rent-card__body {
@@ -186,6 +179,27 @@
   font-size: 26px;
   font-weight: 500;
   line-height: 1.15;
+}
+
+.rent-card__body h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.rent-card__body h3 a:hover {
+  color: #d00000;
+}
+
+/* Unten bündig, auch bei unterschiedlich langen Texten */
+.rent-card__more {
+  color: #b00000;
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  margin-top: auto;
+  padding: 6px 0;
+  text-underline-offset: 4px;
 }
 
 .rent-card__text {
@@ -241,7 +255,6 @@
   text-transform: uppercase;
 }
 
-/* Knopf unten bündig, auch bei unterschiedlich langen Texten */
 .rent-card__cta {
   align-items: center;
   background: #0a0a0a;
@@ -253,7 +266,6 @@
   font-weight: 600;
   justify-content: space-between;
   letter-spacing: 2px;
-  margin-top: auto;
   padding: 17px 22px;
   text-transform: uppercase;
   transition: background 0.2s ease;
@@ -275,16 +287,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rent-card,
-  .rent-card__image img {
+  .rent-card {
     transition: none;
   }
 
   .rent-card:hover {
-    transform: none;
-  }
-
-  .rent-card:hover .rent-card__image img {
     transform: none;
   }
 }
@@ -304,7 +311,17 @@
 
 @media (max-width: 560px) {
   .rent {
-    padding: 80px 6% 72px;
+    padding: 64px 8%;
+  }
+
+  .rent__intro {
+    margin-bottom: 44px;
+  }
+
+  .rent__actions .btn {
+    justify-content: center;
+    text-align: center;
+    width: 100%;
   }
 
   .rent__facts > div {

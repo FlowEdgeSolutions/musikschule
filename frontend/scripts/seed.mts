@@ -31,7 +31,8 @@ try {
       await db.insert(events).values(
         defaultCmsData.events.map((event, index) => ({
           ...event,
-          ticketEnabled: event.ticketMode === "online",
+          ticketModes: event.ticketModes.join(","),
+          ticketEnabled: event.ticketModes.includes("online"),
           sortOrder: index,
         })),
       );

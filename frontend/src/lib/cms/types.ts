@@ -21,16 +21,30 @@ export type CmsEvent = {
   date: string;
   time: string;
   location: string;
+  /** Kurztext für Listen und Karten. */
   description: string;
+  /** Ausführlicher Text der Terminseite (Formatierung wie bei Beiträgen, siehe RichText). */
+  body: string;
+  /** Bilder und Plakate, das erste ist das Titelbild. */
+  images: string[];
   seatsLabel: string;
   color: string;
   status: PublishStatus;
-  ticketMode: TicketMode;
-  /** Telefonnummer bei "telefon", Link bei "vorverkauf". */
+  /** Alle Wege zu Karten; leer = kein Hinweis auf der Website. */
+  ticketModes: TicketMode[];
+  /** Nummer für "telefon"; leer = Nummer der Akademie. */
+  ticketPhone: string;
+  /** Adresse für "vorverkauf". */
   ticketLink: string;
+  /** Plätze für die Online-Reservierung; 0 = unbegrenzt. */
+  capacity: number;
+  /** true: Karten gehen sofort per E-Mail raus. false: erst nach Bestätigung im Admin. */
+  autoTickets: boolean;
+  /** Nur für die öffentliche Seite berechnet; null = unbegrenzt. */
+  seatsLeft?: number | null;
 };
 
-export type TicketMode = "" | "abendkasse" | "telefon" | "vorverkauf" | "online";
+export type TicketMode = "abendkasse" | "telefon" | "vorverkauf" | "online";
 
 export type CmsPost = {
   id: string;
@@ -50,12 +64,21 @@ export type TicketRequest = {
   eventId: string;
   eventTitle: string;
   name: string;
+  /** Leer bei älteren Reservierungen, die nur den vollen Namen haben. */
+  firstName: string;
+  lastName: string;
   email: string;
   phone: string;
   quantity: number;
   note: string;
   status: TicketStatus;
   createdAt: string;
+  /** Wann die Karten zuletzt per E-Mail verschickt wurden. */
+  sentAt: string | null;
+  /** Grund, falls der letzte Versand gescheitert ist. */
+  mailError: string;
+  /** Wie viele Gäste dieser Reservierung schon eingelassen sind. */
+  checkedIn: number;
 };
 
 export type ContactStatus = "new" | "done";

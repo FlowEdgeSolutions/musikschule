@@ -94,7 +94,7 @@ export const seatsPerEvent = (data: CmsData, onOpen: (event: CmsEvent) => void, 
   }
 
   const events = data.events.filter(
-    (e) => e.status === "published" && isUpcoming(e.date) && (e.ticketMode === "online" || seats.has(e.id)),
+    (e) => e.status === "published" && isUpcoming(e.date) && (e.ticketModes.includes("online") || seats.has(e.id)),
   );
 
   return sortEventsChronologically(events)

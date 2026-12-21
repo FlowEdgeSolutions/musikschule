@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { contact } from "@/components/schnittke/contact";
 import { ContactButton } from "@/components/schnittke/ContactButton";
 import { Footer } from "@/components/schnittke/Footer";
 import { Header } from "@/components/schnittke/Header";
 import { Accent, ClosingCta, Figure, H2, Kicker, PageHero, sectionStyle } from "@/components/schnittke/page-parts";
+import { PhotoCarousel } from "@/components/schnittke/PhotoCarousel";
+import { roomPhotos } from "@/components/schnittke/room-photos";
 import { SiteStyles } from "@/components/schnittke/SiteStyles";
 import { tokens } from "@/components/schnittke/theme";
 
@@ -17,31 +18,31 @@ export const metadata: Metadata = {
 };
 
 // Texte übernommen von der bisherigen Website (Seiten „Das Haus MBA24“, „Ausstattung“,
-// „Konzertreihen“, „Wegbeschreibung“). Fotos: alte Website, Bildrechte vor Veröffentlichung klären.
+// „Konzertreihen“, „Wegbeschreibung“). Fotos: alte Website und Facebook-Seite „mba24 eventlocation“, Bildrechte vor Veröffentlichung klären.
 
 const rooms = [
   {
     title: "Der Saal",
-    image: "/Images/Haus/saal-garten.webp",
-    alt: "Der Saal mit Flügel und Blick durch die Glastüren in den Garten",
+    href: "/raeume/konzertsaal",
+    photos: roomPhotos.hall,
     text: "Im Inneren des Gebäudes hat der Saal zentrale Bedeutung. Er bildet mit dem klassizistisch gehaltenen Foyer eine harmonische, würdige Raumfolge für den Konzert- und Veranstaltungsbetrieb. Der Saal hat ein hohes, einsehbares Satteldach und drei verglaste Doppeltüren als Zugang zum 300 m² großen Garten. Er ist mit einem Bösendorfer-Konzertflügel ausgestattet und verfügt über eine Akustik, die für Kammermusik hervorragend ist.",
   },
   {
     title: "Das Foyer",
-    image: "/Images/Haus/foyer.webp",
-    alt: "Das Foyer mit Stehtischen und Kronleuchter",
+    href: "/raeume/foyer",
+    photos: roomPhotos.foyer,
     text: "Das klassizistisch gehaltene Foyer bildet gemeinsam mit dem Saal eine harmonische Raumfolge und empfängt die Gäste vor dem Konzert. Es kann wie eine Galerie für Ausstellungen eingerichtet werden.",
   },
   {
     title: "Die Seminarräume",
-    image: "/Images/Haus/saal-seminar.webp",
-    alt: "Der Saal mit Tischen für ein Seminar eingerichtet",
+    href: "/raeume/seminarraeume",
+    photos: roomPhotos.seminar,
     text: "Über drei Etagen wurden klare Raumformen für Lehrbetrieb und Verwaltung geschaffen: drei Seminarräume, ein Konferenzraum mit Teeküche, drei Übräume, ein kleines helles Gesprächszimmer und eine Studentenküche. Die Räume sind mit insgesamt acht Flügeln und Klavieren ausgestattet.",
   },
   {
     title: "Der Garten",
-    image: "/Images/Haus/garten.webp",
-    alt: "Der Garten mit dem historischen Gartenhaus",
+    href: "/raeume/garten",
+    photos: roomPhotos.garden,
     text: "Vom Saal aus öffnet sich ein botanisches Kleinod, eine kleine blühende Oase fernab vom Straßenlärm. Den Garten schmückt ein historisches Gartenhaus aus der Mitte des 19. Jahrhunderts – das älteste erhaltene Zeugnis hanseatischer Gartenkultur seiner Art, in der Nachbarschaft als Heinepavillon bekannt.",
   },
 ];
@@ -166,11 +167,14 @@ export default function HausPage() {
             {rooms.map((room) => (
               <article key={room.title} className="room-card">
                 <div className="room-card__image">
-                  <Image src={room.image} alt={room.alt} fill sizes="(max-width: 900px) 100vw, 50vw" />
+                  <PhotoCarousel label={room.title} photos={room.photos} sizes="(max-width: 900px) 100vw, 50vw" />
                 </div>
                 <div className="room-card__body">
                   <h3>{room.title}</h3>
                   <p className="body-text">{room.text}</p>
+                  <Link className="btn btn--outline-dark" href={room.href} style={{ marginTop: 24 }}>
+                    Ansehen und mieten
+                  </Link>
                 </div>
               </article>
             ))}
@@ -235,7 +239,7 @@ export default function HausPage() {
               Die Meisterkurse, etwa in Violine oder Klavier, werden stets durch ein Konzert der Teilnehmenden am Ende der
               intensiven musikalischen Arbeit abgerundet.
             </p>
-            <Link className="btn btn--primary" href="/#veranstaltungen" style={{ marginTop: 32 }}>
+            <Link className="btn btn--primary" href="/veranstaltungen" style={{ marginTop: 32 }}>
               Zum Veranstaltungskalender
             </Link>
           </div>
@@ -298,7 +302,7 @@ export default function HausPage() {
         <ContactButton className="btn btn--primary" topic="Mietanfrage" title="Räume mieten">
           Mietanfrage senden
         </ContactButton>
-        <Link className="btn btn--outline" href="/#raeume">
+        <Link className="btn btn--outline" href="/raeume">
           Räume im Überblick
         </Link>
       </ClosingCta>

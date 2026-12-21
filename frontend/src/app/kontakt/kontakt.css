@@ -353,7 +353,7 @@
 
 @media (max-width: 960px) {
   .contact-page {
-    padding: 64px 6%;
+    padding: 64px 8%;
   }
 
   .contact-page__grid {
@@ -366,7 +366,7 @@
   }
 
   .contact-shortcuts {
-    padding: 64px 6%;
+    padding: 64px 8%;
   }
 
   .contact-shortcuts__grid {

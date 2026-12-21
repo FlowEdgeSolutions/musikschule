@@ -6,21 +6,25 @@ import type { CmsData } from "@/lib/cms/types";
 import { isUpcoming } from "@/lib/dates";
 import { prepareForSave } from "./model";
 import { Button, cx } from "./ui";
+import { CheckInView } from "./views/CheckInView";
 import { ContactsView } from "./views/ContactsView";
 import { EventsView } from "./views/EventsView";
 import { OverviewView } from "./views/OverviewView";
 import { PostsView } from "./views/PostsView";
 import { TicketsView } from "./views/TicketsView";
 
-export type Section = "uebersicht" | "veranstaltungen" | "reservierungen" | "anfragen" | "beitraege";
+export type Section = "uebersicht" | "veranstaltungen" | "reservierungen" | "einlass" | "anfragen" | "beitraege";
 export type Route = { section: Section; id?: string };
 export type Navigate = (route: Route) => void;
 export type UpdateData = (updater: (current: CmsData) => CmsData) => void;
+/** Übernimmt, was der Server schon gespeichert hat: gilt nicht als ungespeicherte Änderung. */
+export type ApplySaved = UpdateData;
 
 const SECTIONS: { key: Section; label: string; icon: string }[] = [
   { key: "uebersicht", label: "Übersicht", icon: "M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10" },
   { key: "veranstaltungen", label: "Veranstaltungen", icon: "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z" },
   { key: "reservierungen", label: "Reservierungen", icon: "M4 4h16v16H4zM4 9h16M9 4v16" },
+  { key: "einlass", label: "Einlass", icon: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10" },
   { key: "anfragen", label: "Anfragen", icon: "M4 6h16v12H4zM4 7l8 6 8-6" },
   { key: "beitraege", label: "Beiträge", icon: "M4 5h16M4 10h16M4 15h10M4 20h7" },
 ];
@@ -84,6 +88,11 @@ export function AdminApp({ initialData, logoutAction }: { initialData: CmsData; 
 
   const update: UpdateData = useCallback((updater) => setData((current) => updater(current)), []);
 
+  const applySaved: ApplySaved = useCallback((updater) => {
+    setData((current) => updater(current));
+    setSaved((current) => updater(current));
+  }, []);
+
   const dirty = useMemo(() => JSON.stringify(data) !== JSON.stringify(saved), [data, saved]);
 
   useEffect(() => {
@@ -138,14 +147,14 @@ export function AdminApp({ initialData, logoutAction }: { initialData: CmsData; 
       {/* Kopfzeile nur auf kleinen Bildschirmen */}
       <div className="sticky top-0 z-30 flex items-center justify-between bg-[#161616] px-4 py-3 lg:hidden">
         <Image src="/Images/Logo/ASAI_Logo_light.webp" alt="Alfred Schnittke Akademie" width={384} height={140} className="h-9 w-auto" />
-        <button type="button" onClick={() => setMenuOpen((v) => !v)} className="rounded-md px-3 py-2 text-sm text-white ring-1 ring-white/20">
+        <button type="button" onClick={() => setMenuOpen((v) => !v)} className="rounded-md px-4 py-2.5 text-base text-white ring-1 ring-white/20">
           {menuOpen ? "Schließen" : "Menü"}
         </button>
       </div>
 
       <aside
         className={cx(
-          "fixed inset-y-0 left-0 z-40 flex w-72 flex-col bg-[#161616] text-stone-300 transition-transform lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-[#161616] text-stone-300 transition-transform lg:translate-x-0",
           menuOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
@@ -196,7 +205,8 @@ export function AdminApp({ initialData, logoutAction }: { initialData: CmsData; 
         <div className="mx-auto max-w-5xl">
           {route.section === "uebersicht" ? <OverviewView {...viewProps} counts={counts} /> : null}
           {route.section === "veranstaltungen" ? <EventsView {...viewProps} /> : null}
-          {route.section === "reservierungen" ? <TicketsView {...viewProps} /> : null}
+          {route.section === "reservierungen" ? <TicketsView {...viewProps} applySaved={applySaved} /> : null}
+          {route.section === "einlass" ? <CheckInView data={data} /> : null}
           {route.section === "anfragen" ? <ContactsView {...viewProps} /> : null}
           {route.section === "beitraege" ? <PostsView {...viewProps} /> : null}
         </div>
@@ -205,16 +215,16 @@ export function AdminApp({ initialData, logoutAction }: { initialData: CmsData; 
       {/* Speicherleiste: erscheint, sobald etwas geändert wurde */}
       {dirty || notice ? (
         <div className="fixed inset-x-0 bottom-0 z-20 lg:left-72">
-          <div className="mx-auto mb-5 flex max-w-5xl flex-wrap items-center justify-between gap-3 rounded-xl bg-[#161616] px-6 py-4 text-base text-white shadow-2xl mx-5 sm:mx-8 lg:mx-auto">
+          <div className="mx-3 mb-3 flex max-w-5xl flex-wrap items-center justify-between gap-3 rounded-xl bg-[#161616] px-4 py-3 text-base text-white shadow-2xl sm:mx-8 sm:mb-5 sm:px-6 sm:py-4 lg:mx-auto">
             <span className={cx(notice?.tone === "error" && "text-red-300", notice?.tone === "ok" && !dirty && "text-emerald-300")}>
               {notice && (notice.tone === "error" || !dirty) ? notice.text : "Sie haben etwas geändert. Bitte speichern Sie, damit es auf der Website erscheint."}
             </span>
             {dirty ? (
-              <span className="flex gap-2">
+              <span className="flex w-full flex-wrap gap-2 sm:w-auto">
                 <Button variant="ghost" className="!text-stone-200 hover:!bg-white/10 hover:!text-white" onClick={discard} disabled={saving}>
                   Rückgängig machen
                 </Button>
-                <Button variant="primary" onClick={save} disabled={saving}>
+                <Button variant="primary" className="flex-1" onClick={save} disabled={saving}>
                   {saving ? "Wird gespeichert …" : "Speichern"}
                 </Button>
               </span>

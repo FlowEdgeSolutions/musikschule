@@ -380,7 +380,7 @@ export default function AlfredSchnittkePage() {
         <Link className="btn btn--primary" href="/akademie">
           Die Akademie
         </Link>
-        <Link className="btn btn--outline" href="/#veranstaltungen">
+        <Link className="btn btn--outline" href="/veranstaltungen">
           Veranstaltungen
         </Link>
       </ClosingCta>

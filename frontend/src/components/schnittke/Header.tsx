@@ -38,6 +38,7 @@ export const Header = () => {
   return (
     <>
       <motion.header
+        className={scrolled ? "site-header site-header--scrolled" : "site-header"}
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
@@ -47,7 +48,6 @@ export const Header = () => {
           left: 0,
           right: 0,
           zIndex: 50,
-          padding: scrolled ? "14px 40px" : "24px 40px",
           background: scrolled ? "rgba(255,255,255,0.92)" : "transparent",
           backdropFilter: scrolled ? "blur(20px)" : "none",
           borderBottom: scrolled ? "1px solid rgba(0,0,0,0.08)" : "none",

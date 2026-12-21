@@ -100,7 +100,7 @@ export default async function PostPage({ params }: Props) {
                 <Link className="btn btn--outline-dark" href="/#aktuelles">
                   ← Alle Beiträge
                 </Link>
-                <Link className="btn btn--primary" href="/#veranstaltungen">
+                <Link className="btn btn--primary" href="/veranstaltungen">
                   Zu den Veranstaltungen
                 </Link>
               </div>

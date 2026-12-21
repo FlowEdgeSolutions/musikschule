@@ -1,0 +1,26 @@
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.crumbs a {
+  color: rgba(255, 255, 255, 0.78);
+  padding: 4px 0;
+  text-decoration: none;
+}
+
+.crumbs a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.crumbs a + a::before {
+  color: rgba(255, 255, 255, 0.45);
+  content: "/";
+  display: inline-block;
+  margin: 0 10px;
+}

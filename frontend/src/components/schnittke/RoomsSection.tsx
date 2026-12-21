@@ -1,9 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { contact } from "./contact";
 import { ContactButton } from "./ContactButton";
+import { PhotoCarousel } from "./PhotoCarousel";
+import { roomPhotos } from "./room-photos";
 import { Section, StaggerContainer, StaggerItem } from "./motion-wrappers";
 import "./rooms.css";
 
@@ -18,10 +19,10 @@ const facts = [
 const offers = [
   {
     title: "Konzertsaal",
+    href: "/raeume/konzertsaal",
     topic: "Mietanfrage: Konzertsaal",
     cta: "Saal anfragen",
-    image: "/Images/Haus/saal-konzert.webp",
-    alt: "Der bestuhlte Konzertsaal mit Flügel",
+    photos: roomPhotos.concert,
     text: "Hoher Saal mit einer Akustik, die für Kammermusik hervorragend ist, und drei Glastüren zum Garten.",
     details: [
       "Bis zu 160 Stühle",
@@ -32,10 +33,10 @@ const offers = [
   },
   {
     title: "Seminare und Tagungen",
+    href: "/raeume/seminarraeume",
     topic: "Mietanfrage: Seminar oder Tagung",
     cta: "Seminarraum anfragen",
-    image: "/Images/Haus/saal-seminar.webp",
-    alt: "Der Saal mit Tischen für ein Seminar eingerichtet",
+    photos: roomPhotos.seminar,
     text: "Der Saal mit Tischen oder einer der Seminarräume, mit Beamer, Leinwand und Mikrofonen für Präsentationen.",
     details: [
       "Drei Seminarräume",
@@ -46,10 +47,10 @@ const offers = [
   },
   {
     title: "Empfänge und Feiern",
+    href: "/raeume/foyer",
     topic: "Mietanfrage: Empfang oder Feier",
     cta: "Feier anfragen",
-    image: "/Images/WebsiteBilder/Vermietung.jpg",
-    alt: "Festlich gedeckte Tafel in der Stadtvilla",
+    photos: roomPhotos.reception,
     text: "Das klassizistische Foyer empfängt Ihre Gäste, der Saal mit Blick in den Garten wird zur festlichen Tafel.",
     details: [
       "Foyer, auch als Galerie nutzbar",
@@ -84,8 +85,8 @@ export const RoomsSection = () => (
           >
             Mietanfrage senden
           </ContactButton>
-          <Link className="btn btn--outline" href="/haus#ausstattung">
-            Ausstattung und Grundriss
+          <Link className="btn btn--outline" href="/raeume">
+            Alle Räume ansehen
           </Link>
         </div>
         <p className="rent__phone">
@@ -108,16 +109,17 @@ export const RoomsSection = () => (
         <StaggerItem key={offer.title} className="rent__item">
           <div className="rent-card">
             <div className="rent-card__image">
-              <Image
-                src={offer.image}
-                alt={offer.alt}
-                fill
-                sizes="(max-width: 900px) 100vw, 33vw"
+              <PhotoCarousel
+                label={offer.title}
+                photos={offer.photos}
+                sizes="(max-width: 1000px) 100vw, 33vw"
               />
               <span className="rent-card__badge">Zu mieten</span>
             </div>
             <div className="rent-card__body">
-              <h3>{offer.title}</h3>
+              <h3>
+                <Link href={offer.href}>{offer.title}</Link>
+              </h3>
               <p className="rent-card__text">{offer.text}</p>
               <ul className="rent-card__details">
                 {offer.details.map((detail) => (
@@ -127,6 +129,9 @@ export const RoomsSection = () => (
               <p className="rent-card__uses">
                 <span>Geeignet für</span> {offer.uses.join(" · ")}
               </p>
+              <Link href={offer.href} className="rent-card__more">
+                Mehr Fotos und Ausstattung
+              </Link>
               <ContactButton
                 className="rent-card__cta"
                 topic={offer.topic}

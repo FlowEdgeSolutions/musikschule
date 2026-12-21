@@ -146,7 +146,7 @@ export function ContactsView({ data, update }: Props) {
         actions={list.length > 0 ? <Button onClick={exportCsv}>Als Excel-Liste herunterladen</Button> : undefined}
       />
 
-      <div className="mb-4 overflow-x-auto">
+      <div className="mb-4">
         <Segmented<Filter>
           value={filter}
           onChange={setFilter}
@@ -159,7 +159,7 @@ export function ContactsView({ data, update }: Props) {
       </div>
 
       <div className="mb-4 flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1">
+        <label className="flex w-full flex-col gap-1 sm:w-auto">
           <span className="text-sm font-medium text-stone-700">Suche</span>
           <SearchInput value={query} onChange={setQuery} placeholder="Name, E-Mail, Betreff …" />
         </label>

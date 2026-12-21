@@ -50,7 +50,7 @@ export const PageHeader = ({
     ) : null}
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="font-['Playfair_Display',Georgia,serif] text-[2rem] font-medium text-stone-900">{title}</h1>
+        <h1 className="font-['Playfair_Display',Georgia,serif] text-[1.75rem] font-medium [overflow-wrap:anywhere] sm:text-[2rem] text-stone-900">{title}</h1>
         {description ? <p className="mt-2 max-w-2xl text-base text-stone-600">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
@@ -59,7 +59,7 @@ export const PageHeader = ({
 );
 
 export const Card = ({ title, description, children, className }: PropsWithChildren<{ title?: string; description?: string; className?: string }>) => (
-  <section className={cx("rounded-xl border border-stone-200 bg-white p-6 shadow-sm", className)}>
+  <section className={cx("rounded-xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6", className)}>
     {title ? (
       <div className="mb-5">
         <h2 className="text-lg font-semibold text-stone-900">{title}</h2>
@@ -79,7 +79,7 @@ type FieldProps = {
   onChange: (value: string) => void;
   hint?: string;
   placeholder?: string;
-  type?: "text" | "date" | "time" | "email";
+  type?: "text" | "date" | "time" | "email" | "tel" | "number";
   rows?: number;
   list?: string;
 };
@@ -162,14 +162,15 @@ export const Segmented = <T extends string>({
   value: T;
   onChange: (value: T) => void;
 }) => (
-  <div className="inline-flex rounded-lg border border-stone-200 bg-stone-100 p-1">
+  // Auf dem Handy seitlich wischbar, statt die Seite breiter zu machen.
+  <div className="inline-flex max-w-full overflow-x-auto rounded-lg border border-stone-200 bg-stone-100 p-1">
     {options.map((option) => (
       <button
         key={option.value}
         type="button"
         onClick={() => onChange(option.value)}
         className={cx(
-          "rounded-md px-4 py-2 text-base transition",
+          "shrink-0 whitespace-nowrap rounded-md px-4 py-2 text-base transition",
           value === option.value ? "bg-white font-medium text-stone-900 shadow-sm" : "text-stone-600 hover:text-stone-900",
         )}
       >
@@ -186,7 +187,7 @@ export const SearchInput = ({ value, onChange, placeholder }: { value: string; o
     value={value}
     placeholder={placeholder}
     onChange={(event) => onChange(event.target.value)}
-    className={cx(inputClass, "max-w-xs")}
+    className={cx(inputClass, "sm:max-w-xs")}
   />
 );
 

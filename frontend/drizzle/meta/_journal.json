@@ -22,6 +22,27 @@
       "when": 1797676843124,
       "tag": "0002_contact_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797875442660,
+      "tag": "0003_tickets",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797884659733,
+      "tag": "0004_reservation_names",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797887131536,
+      "tag": "0005_event_pages",
+      "breakpoints": true
     }
   ]
 }

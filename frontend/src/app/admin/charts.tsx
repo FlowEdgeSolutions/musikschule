@@ -106,7 +106,7 @@ export function ColumnChart({
           <span
             key={d.key}
             className={cx(
-              "flex-1 text-center text-xs leading-tight",
+              "min-w-0 flex-1 text-center text-xs leading-tight",
               d.highlight ? "font-semibold text-[#b00000]" : "text-stone-600",
               (last - i) % 2 === 1 && "max-sm:invisible",
             )}
@@ -117,7 +117,9 @@ export function ColumnChart({
         ))}
       </div>
 
-      <table className="sr-only">
+      {/* sr-only am div: eine Tabelle hält sich nicht an width: 1px und macht die Seite auf dem Handy breiter. */}
+      <div className="sr-only">
+      <table>
         <caption>{caption}</caption>
         <thead>
           <tr>
@@ -136,6 +138,7 @@ export function ColumnChart({
           ))}
         </tbody>
       </table>
+      </div>
     </figure>
   );
 }

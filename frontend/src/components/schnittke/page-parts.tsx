@@ -41,7 +41,7 @@ export const H2 = ({ children, light = false }: PropsWithChildren<{ light?: bool
   </h2>
 );
 
-export const sectionStyle = (background: string) => ({ background, padding: "96px 8%" });
+export const sectionStyle = (background: string) => ({ background, padding: "var(--section-y, 96px) 8%" });
 
 /** Dunkler Seitenkopf, wahlweise mit abgedunkeltem Foto im Hintergrund. */
 export const PageHero = ({

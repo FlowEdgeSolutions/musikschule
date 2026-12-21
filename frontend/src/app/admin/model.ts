@@ -1,12 +1,12 @@
 import type { CmsData, CmsEvent, CmsPost, TicketMode } from "@/lib/cms/types";
+import { makeSlug } from "@/lib/slug";
 import { parseCmsDate, todayInHamburg } from "@/lib/dates";
 
 export const TICKET_MODES: { value: TicketMode; label: string; hint: string; short: string }[] = [
   { value: "abendkasse", label: "An der Abendkasse", hint: "Besucher kaufen Karten vor Ort.", short: "Abendkasse" },
   { value: "telefon", label: "Telefonisch reservieren", hint: "Besucher rufen an und reservieren.", short: "Telefon" },
   { value: "vorverkauf", label: "Vorverkauf (Link)", hint: "Karten gibt es bei einem anderen Anbieter.", short: "Vorverkauf" },
-  { value: "online", label: "Online reservieren", hint: "Besucher schicken über die Website eine Anfrage.", short: "Online-Reservierung" },
-  { value: "", label: "Keine Angabe", hint: "Es erscheint kein Hinweis zu Karten.", short: "" },
+  { value: "online", label: "Online reservieren", hint: "Besucher reservieren auf der Website und bekommen Karten mit QR-Code per E-Mail.", short: "Online-Reservierung" },
 ];
 
 export const CATEGORIES = ["Konzert", "Meisterkurs", "Workshop", "Lesung", "Vortrag", "Ausstellung", "Veranstaltung"];
@@ -24,19 +24,6 @@ export const colorForCategory = (category: string) => CATEGORY_COLORS[category] 
 export const makeId = (prefix: string) =>
   `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
-export const makeSlug = (value: string) =>
-  value
-    .toLowerCase()
-    .replace(/ä/g, "ae")
-    .replace(/ö/g, "oe")
-    .replace(/ü/g, "ue")
-    .replace(/ß/g, "ss")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "")
-    .slice(0, 80);
-
 export const newEvent = (): CmsEvent => ({
   id: makeId("event"),
   title: "",
@@ -45,11 +32,16 @@ export const newEvent = (): CmsEvent => ({
   time: "",
   location: "",
   description: "",
+  body: "",
+  images: [],
   seatsLabel: "",
   color: colorForCategory("Konzert"),
   status: "draft",
-  ticketMode: "abendkasse",
+  ticketModes: ["abendkasse"],
+  ticketPhone: "",
   ticketLink: "",
+  capacity: 0,
+  autoTickets: true,
 });
 
 export const newPost = (): CmsPost => ({

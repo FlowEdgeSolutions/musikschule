@@ -1,0 +1,347 @@
+/* Terminkarten, Übersicht /veranstaltungen und Terminseite /veranstaltungen/[slug] */
+
+.event-cards {
+  display: grid;
+  gap: 28px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  margin-top: 40px;
+}
+
+.event-card {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.event-card:hover {
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.4);
+  transform: translateY(-4px);
+}
+
+.event-card a {
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  text-decoration: none;
+}
+
+.event-card__image {
+  aspect-ratio: 1 / 1;
+  position: relative;
+}
+
+.event-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  gap: 10px;
+  padding: 24px;
+}
+
+.event-card__date {
+  color: #d00000;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.event-card h3 {
+  color: #0a0a0a;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 24px;
+  font-weight: 500;
+  hyphens: auto;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.event-card__text {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: rgba(0, 0, 0, 0.66);
+  display: -webkit-box;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow: hidden;
+}
+
+.event-card__more {
+  color: #0a0a0a;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+/* Archiv nach Jahren */
+.event-years {
+  border-top: 1px solid rgba(0, 0, 0, 0.14);
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  margin-top: 56px;
+}
+
+.event-years details {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.event-years summary {
+  color: #0a0a0a;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 600;
+  padding: 18px 0;
+}
+
+.event-years summary span {
+  color: rgba(0, 0, 0, 0.55);
+  font-size: 15px;
+  font-weight: 400;
+  margin-left: 8px;
+}
+
+.event-years ul {
+  list-style: none;
+  padding: 0 0 20px;
+}
+
+.event-years li a {
+  color: #262626;
+  display: grid;
+  font-size: 16px;
+  gap: 4px 20px;
+  grid-template-columns: 170px minmax(0, 1fr);
+  line-height: 1.45;
+  padding: 9px 0;
+  text-decoration: none;
+}
+
+.event-years li a:hover span:last-child {
+  color: #d00000;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.event-years li span:first-child {
+  color: rgba(0, 0, 0, 0.6);
+}
+
+/* Terminseite */
+.event-hero {
+  background: #0a0a0a;
+  overflow: hidden;
+  padding: 140px 8% 80px;
+  position: relative;
+}
+
+.event-hero__backdrop {
+  filter: blur(40px) brightness(0.42);
+  object-fit: cover;
+  transform: scale(1.25);
+}
+
+.event-hero__shade {
+  background: linear-gradient(180deg, rgba(10, 10, 10, 0.55), rgba(10, 10, 10, 0.25) 40%, rgba(10, 10, 10, 0.5));
+  inset: 0;
+  position: absolute;
+}
+
+.event-hero__grid {
+  align-items: center;
+  display: grid;
+  gap: 64px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  position: relative;
+}
+
+.event-hero h1 {
+  color: #ffffff;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(34px, 4.6vw, 62px);
+  font-weight: 500;
+  hyphens: auto;
+  line-height: 1.08;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.event-hero__tag {
+  background: #d00000;
+  color: #ffffff;
+  display: inline-block;
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  padding: 6px 12px;
+}
+
+.event-hero__when {
+  color: #ffffff;
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  font-size: clamp(18px, 1.8vw, 22px);
+  line-height: 1.5;
+  margin-top: 26px;
+}
+
+.event-hero__image img {
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7);
+  display: block;
+  height: auto;
+  margin: 0 auto;
+  max-height: 640px;
+  max-width: 100%;
+  object-fit: contain;
+  width: auto;
+}
+
+.event-body {
+  background: #ffffff;
+  padding: 80px 8% 96px;
+}
+
+.event-body__grid {
+  align-items: start;
+  display: grid;
+  gap: 72px;
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+.event-body .rich-text {
+  max-width: 720px;
+  overflow-wrap: break-word;
+}
+
+.event-body .rich-text__card p + p {
+  margin-top: 20px;
+}
+
+.event-facts {
+  background: #f7f7f7;
+  border-top: 2px solid #d00000;
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
+  padding: 30px;
+  position: sticky;
+  top: 104px;
+}
+
+.event-facts dl {
+  display: grid;
+  gap: 16px;
+}
+
+.event-facts dt {
+  color: rgba(0, 0, 0, 0.58);
+  font-size: 14px;
+}
+
+.event-facts dd {
+  color: #0a0a0a;
+  font-size: 17px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.event-facts a {
+  color: #b00000;
+  text-underline-offset: 3px;
+}
+
+.event-facts .event-tickets {
+  align-items: stretch;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  font-size: 15px;
+  margin-top: 22px;
+  padding-top: 22px;
+}
+
+.event-facts__past {
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  color: rgba(0, 0, 0, 0.7);
+  font-size: 15px;
+  line-height: 1.55;
+  margin-top: 22px;
+  padding-top: 22px;
+}
+
+.event-gallery {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  margin-top: 48px;
+}
+
+.event-gallery a {
+  aspect-ratio: 1 / 1;
+  display: block;
+  position: relative;
+}
+
+.event-venue {
+  align-items: center;
+  display: grid;
+  gap: 64px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.event-venue__image {
+  aspect-ratio: 3 / 2;
+  position: relative;
+}
+
+.event-venue__image img {
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-card {
+    transition: none;
+  }
+
+  .event-card:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .event-hero {
+    padding: 112px 8% 56px;
+  }
+
+  .event-hero__grid,
+  .event-venue {
+    gap: 36px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .event-hero__image img {
+    max-height: 70svh;
+  }
+
+  .event-body {
+    padding: 48px 8% 64px;
+  }
+
+  /* Termin, Preis und Karten stehen auf dem Handy vor dem langen Text. */
+  .event-body__grid {
+    gap: 44px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .event-facts {
+    order: -1;
+    padding: 24px 20px;
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .event-years li a {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 11px 0;
+  }
+
+  .event-card__body {
+    padding: 20px;
+  }
+}

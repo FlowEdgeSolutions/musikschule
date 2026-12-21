@@ -92,6 +92,18 @@ frühere SHA-256-Format wird nicht mehr akzeptiert.
 Ein neues `ADMIN_SESSION_SECRET` meldet alle angemeldeten Sitzungen ab. Das ist der
 Weg, wenn ein Gerät verloren geht oder das Passwort geändert wurde.
 
+### E-Mail-Versand der Eintrittskarten
+
+Für die Karten mit QR-Code braucht der Server ein Postfach. In `.env` eintragen:
+`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` und `MAIL_FROM` (Absender, muss zum
+Postfach passen). Danach `docker compose up -d`. Manche Hoster sperren ausgehende
+SMTP-Ports; kommt keine Verbindung zustande, die Freischaltung beim Anbieter anfragen.
+
+Prüfen: bei einem Testtermin selbst reservieren. Unter „Reservierungen“ steht danach
+„Gesendet“ oder der Grund, warum es nicht ging; Einzelheiten zeigt
+`docker compose logs web | grep karten`. Damit die Mails nicht im Spam landen, müssen
+SPF und DKIM der Absender-Domain zum Mailanbieter passen.
+
 ## 5. Starten
 
 ```bash
@@ -130,6 +142,18 @@ docker compose up -d --build
 ```
 
 Der `migrate`-Service wendet neue Migrationen automatisch vor dem Start von `web` an.
+
+### Einmalig: ausführliche Texte und Bilder der Termine
+
+Nach dem Update, das die Terminseiten (`/veranstaltungen/…`) einführt, einmal ausführen:
+
+```bash
+docker compose run --rm migrate node scripts/import-event-details.mjs
+```
+
+Das Skript füllt nur leere Felder; im Admin Gepflegtes bleibt unverändert. Einen
+schon geöffneten Admin danach neu laden, bevor dort gespeichert wird: Die alte
+Fassung kennt die neuen Felder nicht und würde sie leeren.
 
 ## 8. Backups
 

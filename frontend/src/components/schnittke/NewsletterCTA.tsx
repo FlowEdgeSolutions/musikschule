@@ -14,7 +14,7 @@ export const NewsletterCTA = () => {
     <Section
       style={{
         background: `linear-gradient(180deg, ${tokens.color.warmWhite} 0%, ${tokens.color.parchment} 55%, ${tokens.color.warmWhite} 100%)`,
-        padding: "100px 8%",
+        padding: "var(--section-y, 100px) 8%",
         position: "relative",
         overflow: "hidden",
       }}
@@ -45,7 +45,9 @@ export const NewsletterCTA = () => {
       />
 
       <div style={{ maxWidth: 600, margin: "0 auto", textAlign: "center", position: "relative", zIndex: 1 }}>
-        <Envelope size={32} color={tokens.color.gold} />
+        <span style={{ display: "flex", justifyContent: "center" }}>
+          <Envelope size={32} color={tokens.color.gold} />
+        </span>
         <h2
           style={{
             fontFamily: fonts.display,
@@ -78,7 +80,7 @@ export const NewsletterCTA = () => {
               key="form"
               initial={{ opacity: 1 }}
               exit={{ opacity: 0, y: -10 }}
-              style={{ display: "flex", gap: 0, maxWidth: 460, margin: "0 auto" }}
+              style={{ display: "flex", flexWrap: "wrap", gap: 0, maxWidth: 460, margin: "0 auto" }}
             >
               <input
                 type="email"
@@ -86,20 +88,21 @@ export const NewsletterCTA = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Ihre E-Mail-Adresse"
                 style={{
-                  flex: 1,
+                  flex: "1 1 220px",
+                  minWidth: 0,
                   padding: "16px 20px",
                   background: "rgba(255,255,255,0.85)",
                   border: `1px solid rgba(0,0,0,0.16)`,
-                  borderRight: "none",
                   color: tokens.color.ink,
                   fontFamily: fonts.body,
-                  fontSize: 14,
+                  fontSize: 16,
                 }}
               />
               <button
                 type="button"
                 onClick={() => email && setSubmitted(true)}
                 style={{
+                  flex: "1 0 auto",
                   padding: "16px 28px",
                   background: tokens.color.gold,
                   border: "none",

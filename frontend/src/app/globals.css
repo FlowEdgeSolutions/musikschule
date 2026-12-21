@@ -34,7 +34,11 @@ body {
   box-shadow: 0 28px 90px rgba(0, 0, 0, 0.22);
   display: grid;
   gap: 16px;
+  /* Auf kleinen Bildschirmen und mit offener Tastatur im Fenster scrollen. */
+  max-height: 100%;
   max-width: 620px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 28px;
   width: 100%;
 }
@@ -60,6 +64,10 @@ body {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.ticket-modal__wide {
+  grid-column: 1 / -1;
+}
+
 .ticket-modal input,
 .ticket-modal textarea {
   border: 1px solid rgba(0, 0, 0, 0.16);
@@ -67,6 +75,38 @@ body {
   font: inherit;
   padding: 13px 14px;
   width: 100%;
+}
+
+.ticket-modal label {
+  color: #262626;
+  display: grid;
+  font-size: 14px;
+  font-weight: 500;
+  gap: 6px;
+}
+
+/* Unter 16px zoomt das iPhone beim Antippen in das Feld hinein. */
+.ticket-modal label input,
+.ticket-modal label textarea {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.ticket-modal__done,
+.ticket-modal__error {
+  font-size: 16px;
+  line-height: 1.5;
+  padding: 14px 16px;
+}
+
+.ticket-modal__done {
+  background: #eef7f0;
+  color: #14532d;
+}
+
+.ticket-modal__error {
+  background: #fdf0f0;
+  color: #8a0000;
 }
 
 .ticket-modal textarea {
@@ -157,8 +197,21 @@ body {
 }
 
 @media (max-width: 820px) {
+  .ticket-modal {
+    padding: 12px;
+  }
+
+  .ticket-modal__panel {
+    padding: 22px 18px;
+  }
+
   .ticket-modal__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ticket-modal__actions button {
+    flex: 1;
+    padding: 15px 12px;
   }
 }
 
@@ -203,7 +256,7 @@ body {
   align-items: start;
   display: grid;
   gap: 64px;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
 .lead-text {
@@ -217,6 +270,11 @@ body {
   font-family: "DM Sans", Arial, Helvetica, sans-serif;
   font-size: 17px;
   line-height: 1.75;
+}
+
+.body-text a {
+  color: #b00000;
+  text-underline-offset: 3px;
 }
 
 .body-text + .body-text {
@@ -436,7 +494,7 @@ body {
 @media (max-width: 900px) {
   .two-col {
     gap: 40px;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .year-steps {
@@ -448,12 +506,6 @@ body {
   }
 
   .teacher-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 480px) {
-  .teacher-card {
     grid-template-columns: 1fr;
   }
 }
@@ -855,5 +907,40 @@ body {
 
   .spec-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Handy */
+@media (max-width: 480px) {
+  .teacher-card {
+    gap: 16px;
+    grid-template-columns: 72px minmax(0, 1fr);
+    padding: 18px;
+  }
+
+  .teacher-card__photo {
+    height: 72px;
+    width: 72px;
+  }
+
+  .btn {
+    letter-spacing: 1px;
+    padding: 16px 22px;
+  }
+
+  .page-hero {
+    padding: 130px 8% 56px;
+  }
+
+  .info-panel {
+    padding: 24px 20px;
+  }
+
+  .room-card__body {
+    padding: 22px 20px 24px;
+  }
+
+  .detail-list dd {
+    overflow-wrap: anywhere;
   }
 }

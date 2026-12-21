@@ -22,8 +22,11 @@ import type {
  */
 
 const MAX_ITEMS = 1000;
+const MAX_EVENT_IMAGES = 12;
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,36}$/;
-const TICKET_MODES: TicketMode[] = ["", "abendkasse", "telefon", "vorverkauf", "online"];
+/** Reservierungen und Anfragen sammeln sich über Jahre an, Termine und Beiträge nicht. */
+const MAX_REQUESTS = 20_000;
+const TICKET_MODES: TicketMode[] = ["abendkasse", "telefon", "vorverkauf", "online"];
 const PUBLISH_STATUS: PublishStatus[] = ["draft", "published"];
 const TICKET_STATUS: TicketStatus[] = ["new", "confirmed", "cancelled", "done"];
 const CONTACT_STATUS: ContactStatus[] = ["new", "done"];
@@ -69,7 +72,8 @@ const parseSite = (value: unknown): SiteContent => {
 const parseEvent = (value: unknown): CmsEvent | null => {
   if (!isRecord(value) || typeof value.id !== "string" || !ID_PATTERN.test(value.id)) return null;
 
-  const mode = oneOf(value.ticketMode, TICKET_MODES, "");
+  const modes = Array.isArray(value.ticketModes) ? value.ticketModes : [];
+  const capacity = Number(value.capacity);
   const color = text(value.color, 20);
 
   return {
@@ -80,11 +84,16 @@ const parseEvent = (value: unknown): CmsEvent | null => {
     time: text(value.time, 80),
     location: text(value.location, 255),
     description: text(value.description, 20_000),
+    body: text(value.body, 50_000),
+    images: (Array.isArray(value.images) ? value.images : []).map(imagePath).filter(Boolean).slice(0, MAX_EVENT_IMAGES),
     seatsLabel: text(value.seatsLabel, 100),
     color: /^#[0-9a-fA-F]{3,8}$/.test(color) ? color : "#2d2d2d",
     status: oneOf(value.status, PUBLISH_STATUS, "draft"),
-    ticketMode: mode,
+    ticketModes: TICKET_MODES.filter((mode) => modes.includes(mode)),
+    ticketPhone: text(value.ticketPhone, 100).trim(),
     ticketLink: ticketLink(value.ticketLink),
+    capacity: Number.isInteger(capacity) ? Math.min(Math.max(capacity, 0), 10_000) : 0,
+    autoTickets: value.autoTickets === true,
   };
 };
 
@@ -115,12 +124,17 @@ const parseTicket = (value: unknown): TicketRequest | null => {
     eventId: "",
     eventTitle: "",
     name: "",
+    firstName: "",
+    lastName: "",
     email: "",
     phone: "",
     quantity: 1,
     note: "",
     status: value.status as TicketStatus,
     createdAt: "",
+    sentAt: null,
+    mailError: "",
+    checkedIn: 0,
   };
 };
 
@@ -132,8 +146,8 @@ const parseContact = (value: unknown): ContactRequest | null => {
   return { id: value.id, topic: "", name: "", email: "", phone: "", message: "", status: value.status as ContactStatus, createdAt: "" };
 };
 
-const parseList = <T>(value: unknown, parse: (item: unknown) => T | null): T[] | null => {
-  if (!Array.isArray(value) || value.length > MAX_ITEMS) return null;
+const parseList = <T>(value: unknown, parse: (item: unknown) => T | null, max = MAX_ITEMS): T[] | null => {
+  if (!Array.isArray(value) || value.length > max) return null;
 
   const items: T[] = [];
   for (const entry of value) {
@@ -150,8 +164,8 @@ export const parseCmsData = (input: unknown): CmsData | null => {
 
   const events = parseList(input.events, parseEvent);
   const posts = parseList(input.posts, parsePost);
-  const tickets = parseList(input.tickets ?? [], parseTicket);
-  const contacts = parseList(input.contacts ?? [], parseContact);
+  const tickets = parseList(input.tickets ?? [], parseTicket, MAX_REQUESTS);
+  const contacts = parseList(input.contacts ?? [], parseContact, MAX_REQUESTS);
 
   if (!events || !posts || !tickets || !contacts) return null;
 

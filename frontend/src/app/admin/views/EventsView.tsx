@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { CmsData, CmsEvent } from "@/lib/cms/types";
+import type { CmsData, CmsEvent, TicketMode } from "@/lib/cms/types";
 import { formatGermanDate, parseCmsDate } from "@/lib/dates";
+import { eventPath } from "@/lib/events";
 import type { Navigate, Route, UpdateData } from "../AdminApp";
 import {
   CATEGORIES,
@@ -17,6 +18,7 @@ import {
   timeToInput,
 } from "../model";
 import { contact } from "@/components/schnittke/contact";
+import { EventImages } from "./EventImages";
 import { Badge, Button, Card, EmptyState, Field, PageHeader, SearchInput, Segmented, Toggle, cx } from "../ui";
 import { DataTable, FilterSelect, type Column, type SortState } from "../table";
 
@@ -37,6 +39,8 @@ export function EventsView({ data, update, navigate, route }: Props) {
 
   return event ? <EventEditor event={event} update={update} navigate={navigate} /> : <EventList data={data} update={update} navigate={navigate} />;
 }
+
+const modeLabels = (event: CmsEvent) => TICKET_MODES.filter((m) => event.ticketModes.includes(m.value)).map((m) => m.short);
 
 function EventList({ data, update, navigate }: Omit<Props, "route">) {
   const [filter, setFilter] = useState<Filter>("kommend");
@@ -79,7 +83,7 @@ function EventList({ data, update, navigate }: Omit<Props, "route">) {
   const list = groups[filter].filter(
     (e) =>
       (!category || e.category === category) &&
-      (ticketMode === "" || (ticketMode === "none" ? !e.ticketMode : e.ticketMode === ticketMode)) &&
+      (ticketMode === "" || (ticketMode === "none" ? e.ticketModes.length === 0 : e.ticketModes.some((m) => m === ticketMode))) &&
       (!q || `${e.title} ${e.category} ${e.date} ${e.location} ${e.description}`.toLowerCase().includes(q)),
   );
   const filtersActive = Boolean(q || category || ticketMode);
@@ -113,10 +117,16 @@ function EventList({ data, update, navigate }: Omit<Props, "route">) {
       key: "karten",
       header: "Karten",
       className: "whitespace-nowrap",
-      sortValue: (e) => TICKET_MODES.find((m) => m.value === e.ticketMode)?.short || "~",
+      sortValue: (e) => modeLabels(e).join(" ") || "~",
       cell: (e) =>
-        e.ticketMode ? (
-          <Badge tone="blue">{TICKET_MODES.find((m) => m.value === e.ticketMode)?.short}</Badge>
+        e.ticketModes.length > 0 ? (
+          <span className="flex flex-wrap gap-1.5 md:flex-col md:items-start">
+            {modeLabels(e).map((label) => (
+              <Badge key={label} tone="blue">
+                {label}
+              </Badge>
+            ))}
+          </span>
         ) : (
           <span className="text-sm text-stone-400">keine Angabe</span>
         ),
@@ -124,16 +134,18 @@ function EventList({ data, update, navigate }: Omit<Props, "route">) {
     {
       key: "plaetze",
       header: "Reserviert",
+      isEmpty: (e) => !requestCounts.get(e.id),
       className: "whitespace-nowrap text-right",
       sortValue: (e) => requestCounts.get(e.id) ?? 0,
       cell: (e) => {
         const count = requestCounts.get(e.id);
-        return count ? <span className="font-medium text-stone-900">{count} {count === 1 ? "Platz" : "Plätze"}</span> : <span className="text-stone-400">–</span>;
+        return count ? <span className="font-medium text-stone-900">{e.capacity > 0 ? `${count} von ${e.capacity}` : `${count} ${count === 1 ? "Platz" : "Plätze"}`}</span> : <span className="text-stone-400">–</span>;
       },
     },
     {
       key: "status",
       header: "Hinweis",
+      isEmpty: (e) => e.status !== "draft" && eventIso(e) !== null,
       cell: (e) => (
         <span className="flex flex-wrap gap-1.5">
           {e.status === "draft" ? <Badge tone="gray">Nicht sichtbar</Badge> : null}
@@ -175,7 +187,7 @@ function EventList({ data, update, navigate }: Omit<Props, "route">) {
       </div>
 
       <div className="mb-4 flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1">
+        <label className="flex w-full flex-col gap-1 sm:w-auto">
           <span className="text-sm font-medium text-stone-700">Suche</span>
           <SearchInput value={query} onChange={setQuery} placeholder="Titel, Ort, Mitwirkende …" />
         </label>
@@ -191,7 +203,7 @@ function EventList({ data, update, navigate }: Omit<Props, "route">) {
           onChange={setTicketMode}
           options={[
             { value: "", label: "Alle" },
-            ...TICKET_MODES.filter((m) => m.value).map((m) => ({ value: m.value, label: m.short })),
+            ...TICKET_MODES.map((m) => ({ value: m.value, label: m.short })),
             { value: "none", label: "Keine Angabe" },
           ]}
         />
@@ -238,6 +250,9 @@ function EventEditor({ event, update, navigate }: { event: CmsEvent; update: Upd
   const categories = CATEGORIES.includes(event.category) || !event.category ? CATEGORIES : [event.category, ...CATEGORIES];
   const back = () => navigate({ section: "veranstaltungen" });
 
+  const toggleMode = (mode: TicketMode) =>
+    set({ ticketModes: event.ticketModes.includes(mode) ? event.ticketModes.filter((m) => m !== mode) : [...event.ticketModes, mode] });
+
   const remove = () => {
     if (!window.confirm(`„${event.title || "Ohne Titel"}“ wirklich löschen? Das wird beim Speichern endgültig.`)) return;
     update((c) => ({ ...c, events: c.events.filter((e) => e.id !== event.id) }));
@@ -249,9 +264,16 @@ function EventEditor({ event, update, navigate }: { event: CmsEvent; update: Upd
       <PageHeader
         title={event.title || "Neue Veranstaltung"}
         back={{ label: "Alle Veranstaltungen", onClick: back }}
+        actions={
+          event.status === "published" && event.title ? (
+            <a href={eventPath(event)} target="_blank" rel="noopener" className="text-base font-medium text-[#b00000] underline underline-offset-4">
+              Seite ansehen
+            </a>
+          ) : undefined
+        }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_21rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="space-y-6">
           <Card title="Angaben">
             <div className="space-y-5">
@@ -288,9 +310,18 @@ function EventEditor({ event, update, navigate }: { event: CmsEvent; update: Upd
                 placeholder="z. B. Eintritt: € 20,-, ermäßigt € 15,-"
                 hint="Erscheint rechts neben dem Termin."
               />
-              <Field label="Beschreibung" rows={6} value={event.description} onChange={(description) => set({ description })} placeholder="Programm, Mitwirkende, kurze Einführung …" />
+              <Field label="Kurztext" rows={3} value={event.description} onChange={(description) => set({ description })} hint="Zwei bis drei Sätze für die Startseite und die Übersicht." />
+              <Field
+                label="Ausführlicher Text"
+                rows={14}
+                value={event.body}
+                onChange={(body) => set({ body })}
+                placeholder="Programm, Mitwirkende, Einführung …"
+                hint="Steht auf der eigenen Seite der Veranstaltung. Leerzeile = neuer Absatz, ## am Zeilenanfang = Zwischenüberschrift. Leer lassen, dann erscheint dort der Kurztext."
+              />
             </div>
           </Card>
+          <EventImages images={event.images} onChange={(images) => set({ images })} />
         </div>
 
         <div className="space-y-6">
@@ -304,52 +335,79 @@ function EventEditor({ event, update, navigate }: { event: CmsEvent; update: Upd
               />
             </div>
           </Card>
-          <Card title="Karten" description="Wie bekommen Besucher Karten?">
+          <Card title="Karten" description="Wie bekommen Besucher Karten? Sie können mehreres ankreuzen.">
             <fieldset className="space-y-2">
               <legend className="sr-only">Wie bekommen Besucher Karten?</legend>
-              {TICKET_MODES.map((mode) => (
-                <label
-                  key={mode.value || "keine"}
-                  className={cx(
-                    "flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 transition",
-                    event.ticketMode === mode.value ? "border-[#d00000] bg-red-50/60" : "border-stone-200 hover:bg-stone-50",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name={`ticket-${event.id}`}
-                    className="mt-1 h-5 w-5 shrink-0 accent-[#d00000]"
-                    checked={event.ticketMode === mode.value}
-                    onChange={() => set({ ticketMode: mode.value })}
-                  />
-                  <span>
-                    <span className="block text-base font-medium text-stone-900">{mode.label}</span>
-                    <span className="block text-sm text-stone-600">{mode.hint}</span>
-                  </span>
-                </label>
-              ))}
+              {TICKET_MODES.map((mode) => {
+                const checked = event.ticketModes.includes(mode.value);
+                return (
+                  <div
+                    key={mode.value}
+                    className={cx("rounded-lg border transition", checked ? "border-[#d00000] bg-red-50/60" : "border-stone-200 hover:bg-stone-50")}
+                  >
+                    <label className="flex cursor-pointer items-start gap-3 px-4 py-3">
+                      <input
+                        type="checkbox"
+                        className="mt-1 h-5 w-5 shrink-0 accent-[#d00000]"
+                        checked={checked}
+                        onChange={() => toggleMode(mode.value)}
+                      />
+                      <span>
+                        <span className="block text-base font-medium text-stone-900">{mode.label}</span>
+                        <span className="block text-sm text-stone-600">{mode.hint}</span>
+                      </span>
+                    </label>
+                    {checked && mode.value === "telefon" ? (
+                      <div className="px-4 pb-4">
+                        <Field
+                          label="Telefonnummer"
+                          type="tel"
+                          value={event.ticketPhone}
+                          onChange={(ticketPhone) => set({ ticketPhone })}
+                          placeholder={contact.phone}
+                          hint="Leer lassen für die Nummer der Akademie."
+                        />
+                      </div>
+                    ) : null}
+                    {checked && mode.value === "vorverkauf" ? (
+                      <div className="px-4 pb-4">
+                        <Field
+                          label="Link zum Vorverkauf"
+                          value={event.ticketLink}
+                          onChange={(ticketLink) => set({ ticketLink })}
+                          placeholder="z. B. www.eventim.de/…"
+                          hint="Die Internetadresse, unter der man Karten kaufen kann."
+                        />
+                      </div>
+                    ) : null}
+                    {checked && mode.value === "online" ? (
+                      <div className="space-y-3 px-4 pb-4">
+                        <Field
+                          label="Plätze für Online-Reservierungen"
+                          type="number"
+                          value={event.capacity ? String(event.capacity) : ""}
+                          onChange={(value) => set({ capacity: Math.min(10_000, Math.max(0, Math.floor(Number(value)) || 0)) })}
+                          placeholder="unbegrenzt"
+                          hint="Sind alle vergeben, zeigt die Website „ausgebucht“."
+                        />
+                        <Toggle
+                          label="Karten sofort senden"
+                          description={
+                            event.autoTickets
+                              ? "Gäste bekommen ihre Karten direkt nach der Reservierung."
+                              : "Sie prüfen jede Reservierung und senden die Karten selbst."
+                          }
+                          checked={event.autoTickets}
+                          onChange={(autoTickets) => set({ autoTickets })}
+                        />
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
             </fieldset>
-            {event.ticketMode === "telefon" ? (
-              <div className="mt-4">
-                <Field
-                  label="Telefonnummer"
-                  value={event.ticketLink}
-                  onChange={(ticketLink) => set({ ticketLink })}
-                  placeholder={contact.phone}
-                  hint="Leer lassen für die Nummer der Akademie."
-                />
-              </div>
-            ) : null}
-            {event.ticketMode === "vorverkauf" ? (
-              <div className="mt-4">
-                <Field
-                  label="Link zum Vorverkauf"
-                  value={event.ticketLink}
-                  onChange={(ticketLink) => set({ ticketLink })}
-                  placeholder="z. B. www.eventim.de/…"
-                  hint="Die Internetadresse, unter der man Karten kaufen kann."
-                />
-              </div>
+            {event.ticketModes.length === 0 ? (
+              <p className="mt-3 text-sm text-stone-600">Nichts ausgewählt: Auf der Website erscheint kein Hinweis zu Karten.</p>
             ) : null}
           </Card>
           <Card>

@@ -2,12 +2,12 @@
 
 import { useMemo, useState } from "react";
 import type { CmsData, TicketRequest } from "@/lib/cms/types";
-import type { Navigate, Route, UpdateData } from "../AdminApp";
+import type { ApplySaved, Navigate, Route, UpdateData } from "../AdminApp";
 import { eventIso, shortDate } from "../model";
 import { DataTable, FilterSelect, downloadCsv, type Column, type SortState } from "../table";
 import { Button, EmptyState, PageHeader, SearchInput, Segmented, cx } from "../ui";
 
-type Props = { data: CmsData; update: UpdateData; navigate: Navigate; route: Route };
+type Props = { data: CmsData; update: UpdateData; navigate: Navigate; route: Route; applySaved: ApplySaved };
 type Filter = "offen" | TicketRequest["status"] | "alle";
 
 const STATUS: { value: TicketRequest["status"]; label: string; className: string }[] = [
@@ -22,11 +22,14 @@ const isOpen = (t: TicketRequest) => t.status === "new" || t.status === "confirm
 const formatCreated = (iso: string) =>
   new Date(iso).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
-export function TicketsView({ data, update, navigate }: Props) {
+export function TicketsView({ data, update, navigate, applySaved }: Props) {
   const [filter, setFilter] = useState<Filter>("offen");
   const [eventId, setEventId] = useState("");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortState>({ key: "eingang", direction: "desc" });
+
+  const [sending, setSending] = useState("");
+  const [sendError, setSendError] = useState("");
 
   const eventsById = useMemo(() => new Map(data.events.map((e) => [e.id, e])), [data.events]);
 
@@ -65,17 +68,41 @@ export function TicketsView({ data, update, navigate }: Props) {
   const setStatus = (id: string, status: TicketRequest["status"]) =>
     update((c) => ({ ...c, tickets: c.tickets.map((t) => (t.id === id ? { ...t, status } : t)) }));
 
+  const sendTickets = async (request: TicketRequest) => {
+    setSending(request.id);
+    setSendError("");
+    const response = await fetch("/api/admin/tickets", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ requestId: request.id }),
+    }).catch(() => null);
+
+    if (response?.ok) {
+      const { ticket, error } = (await response.json()) as { ticket: TicketRequest | null; error: string | null };
+      if (ticket) applySaved((c) => ({ ...c, tickets: c.tickets.map((t) => (t.id === ticket.id ? ticket : t)) }));
+      if (error) setSendError(`${request.name}: ${error}`);
+    } else {
+      setSendError(
+        response?.status === 401
+          ? "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich neu an."
+          : "Die Karten konnten nicht gesendet werden. Bitte versuchen Sie es erneut.",
+      );
+    }
+    setSending("");
+  };
+
   const exportCsv = () =>
     downloadCsv(
       `reservierungen-${new Date().toISOString().slice(0, 10)}.csv`,
-      ["Eingang", "Veranstaltung", "Termin", "Name", "Plätze", "E-Mail", "Telefon", "Nachricht", "Status"],
+      ["Eingang", "Veranstaltung", "Termin", "Vorname", "Nachname", "Plätze", "E-Mail", "Telefon", "Nachricht", "Status"],
       list.map((t) => {
         const event = eventsById.get(t.eventId);
         return [
           formatCreated(t.createdAt),
           event?.title ?? t.eventTitle,
           event ? `${shortDate(event)} ${event.time}`.trim() : "",
-          t.name,
+          t.firstName,
+          t.lastName || t.name,
           t.quantity,
           t.email,
           t.phone,
@@ -128,7 +155,7 @@ export function TicketsView({ data, update, navigate }: Props) {
     {
       key: "name",
       header: "Name",
-      sortValue: (t) => t.name.toLowerCase(),
+      sortValue: (t) => `${t.lastName} ${t.name}`.trim().toLowerCase(),
       cell: (t) => (
         <>
           <span className="block font-medium text-stone-900">{t.name}</span>
@@ -167,6 +194,32 @@ export function TicketsView({ data, update, navigate }: Props) {
       ),
     },
     {
+      key: "karten",
+      header: "Karten",
+      sortValue: (t) => t.sentAt ?? "",
+      cell: (t) => (
+        <span className="flex flex-col items-start gap-1.5">
+          {t.mailError ? <span className="text-sm text-red-700">{t.mailError}</span> : null}
+          {t.sentAt ? <span className="text-sm text-stone-600">Gesendet {formatCreated(t.sentAt)}</span> : null}
+          {t.checkedIn > 0 ? (
+            <span className="text-sm text-emerald-700">
+              {t.checkedIn} von {t.quantity} eingelassen
+            </span>
+          ) : null}
+          {isOpen(t) ? (
+            <Button
+              variant={t.sentAt ? "secondary" : "primary"}
+              className="!px-3.5 !py-2 whitespace-nowrap"
+              disabled={sending !== ""}
+              onClick={() => sendTickets(t)}
+            >
+              {sending === t.id ? "Sendet …" : t.sentAt ? "Erneut senden" : "Karten senden"}
+            </Button>
+          ) : null}
+        </span>
+      ),
+    },
+    {
       key: "status",
       header: "Status",
       className: "whitespace-nowrap",
@@ -195,11 +248,11 @@ export function TicketsView({ data, update, navigate }: Props) {
     <>
       <PageHeader
         title="Reservierungen"
-        description="Anfragen von Besuchern. Antworten Sie per E-Mail oder Telefon und stellen Sie danach den Status auf „Bestätigt“ oder „Erledigt“. Danach unten auf „Speichern“ klicken."
+        description="„Karten senden“ bestätigt die Reservierung und schickt die Karten mit QR-Code sofort per E-Mail. Bei „Abgesagt“ werden die Karten ungültig, sobald Sie unten auf „Speichern“ klicken."
         actions={list.length > 0 ? <Button onClick={exportCsv}>Als Excel-Liste herunterladen</Button> : undefined}
       />
 
-      <div className="mb-4 overflow-x-auto">
+      <div className="mb-4">
         <Segmented<Filter>
           value={filter}
           onChange={setFilter}
@@ -215,7 +268,7 @@ export function TicketsView({ data, update, navigate }: Props) {
       </div>
 
       <div className="mb-4 flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1">
+        <label className="flex w-full flex-col gap-1 sm:w-auto">
           <span className="text-sm font-medium text-stone-700">Suche</span>
           <SearchInput value={query} onChange={setQuery} placeholder="Name, E-Mail, Telefon …" />
         </label>
@@ -243,6 +296,12 @@ export function TicketsView({ data, update, navigate }: Props) {
           </p>
         ) : null}
       </div>
+
+      {sendError ? (
+        <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-base text-red-800">
+          {sendError}
+        </p>
+      ) : null}
 
       {list.length === 0 ? (
         <EmptyState
